@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel · Nano Detailing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800;1,900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--rojo:#D7141A;--rojo-osc:#A50E13;--negro:#0E0E0F;--gris:#1A1A1C;--borde:#2c2c30;--titulo:"Barlow Condensed",Impact,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Barlow",system-ui,sans-serif;background:var(--negro);color:#fff;line-height:1.5;padding-bottom:4rem}
+.cont{width:min(100% - 2rem,900px);margin-inline:auto}
+header{background:#000;border-bottom:3px solid var(--rojo);padding:.9rem 0;margin-bottom:1.5rem}
+header .cont{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.logo{font-family:var(--titulo);font-style:italic;font-weight:900;font-size:1.5rem}
+.logo span{color:var(--rojo);font-weight:700}
+h2{font-family:var(--titulo);font-style:italic;font-weight:900;text-transform:uppercase;font-size:2rem;margin-bottom:.8rem}
+.caja{background:var(--gris);border:1px solid var(--borde);border-radius:6px;padding:1.2rem;margin-bottom:1.2rem}
+label{display:grid;gap:.3rem;font-weight:600;font-size:.9rem}
+input,select,textarea{font:inherit;padding:.7rem;border:1.5px solid var(--borde);border-radius:6px;background:#111;color:#fff;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--rojo)}
+.grid{display:grid;gap:.8rem}
+@media(min-width:640px){.g2{grid-template-columns:1fr 1fr}}
+.btn{font-family:var(--titulo);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:1.05rem;border:0;border-radius:4px;padding:.65rem 1.1rem;cursor:pointer;background:var(--rojo);color:#fff;text-decoration:none;display:inline-block;text-align:center}
+.btn:hover{background:var(--rojo-osc)}
+.btn.sec{background:#2a2a2e}.btn.sec:hover{background:#38383d}
+.btn.wa{background:#1fa855}
+.btn:disabled{opacity:.5;cursor:wait}
+.msg{min-height:1.3em;font-size:.9rem;margin-top:.6rem;color:#f77}
+.msg.ok{color:#6d6}
+.oculto{display:none!important}
+.barra{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.auto{border-left:4px solid var(--rojo)}
+.auto.entregado{border-left-color:#555;opacity:.7}
+.auto-top{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:.8rem}
+.pat{font-family:var(--titulo);font-style:italic;font-weight:900;font-size:1.6rem;letter-spacing:.04em}
+.muted{color:#999;font-size:.9rem}
+.codigo{background:#000;border:1px dashed var(--rojo);padding:.2rem .6rem;border-radius:4px;font-family:monospace;font-size:1.05rem;letter-spacing:.15em}
+.etapas{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.etapas button{font:inherit;font-size:.85rem;padding:.4rem .7rem;border-radius:4px;border:1.5px solid var(--borde);background:#111;color:#bbb;cursor:pointer}
+.etapas button.activa{background:var(--rojo);border-color:var(--rojo);color:#fff;font-weight:600}
+.acciones{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+</style>
+</head>
+<body>
+<header><div class="cont">
+  <div class="logo">NANO <span>Detailing</span> · Panel</div>
+  <button class="btn sec oculto" id="salir">Salir</button>
+</div></header>
+
+<main class="cont">
+
+  <!-- LOGIN -->
+  <section id="v-login" class="caja">
+    <h2>Ingresar</h2>
+    <form id="f-login" class="grid">
+      <label>Email<input type="email" id="l-email" required autocomplete="username"></label>
+      <label>Contraseña<input type="password" id="l-pass" required autocomplete="current-password"></label>
+      <button class="btn">Entrar</button>
+    </form>
+    <p class="msg" id="l-msg"></p>
+  </section>
+
+  <!-- PANEL -->
+  <section id="v-panel" class="oculto">
+    <div class="caja">
+      <h2>Nuevo auto</h2>
+      <form id="f-nuevo" class="grid">
+        <div class="grid g2">
+          <label>Patente<input id="n-patente" required style="text-transform:uppercase" placeholder="AB123CD"></label>
+          <label>Auto (marca y modelo)<input id="n-auto" required placeholder="VW Gol Trend"></label>
+          <label>Cliente<input id="n-cliente" required placeholder="Nombre y apellido"></label>
+          <label>WhatsApp del cliente<input id="n-tel" type="tel" placeholder="351 1234567 (sin 0 ni 15)"></label>
+        </div>
+        <label>Servicio<select id="n-servicio" required></select></label>
+        <label>Nota para el cliente (opcional)<textarea id="n-nota" rows="2"></textarea></label>
+        <button class="btn">Guardar y generar código</button>
+      </form>
+      <p class="msg" id="n-msg"></p>
+    </div>
+
+    <div class="barra">
+      <h2 style="margin:0">Autos en el taller</h2>
+      <label style="display:flex;align-items:center;gap:.4rem;font-weight:500"><input type="checkbox" id="ver-entregados" style="width:auto"> Ver entregados</label>
+    </div>
+    <div id="lista"></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ===== CONFIGURACIÓN: los mismos datos que en index.html ===== */
+const SUPABASE_URL = "";   // ej: "https://abcdefgh.supabase.co"
+const SUPABASE_KEY = "";   // publishable / anon key (NUNCA la secret key)
+const URL_WEB = "";        // dirección de la web publicada, ej: "https://nanodetailing.netlify.app"
+
+const SERVICIOS = ["Tratamiento de protección","Abrillantado","Preparación para venta","Pulido de ópticas","Limpieza de interiores","Lavado detallado","Lavado de motor","Microbollos","Otro"];
+const ETAPAS = ["Recibido","Lavado y descontaminado","En proceso","Control de calidad","Listo para retirar"];
+
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const normPatente = p => p.replace(/[\s-]/g, "").toUpperCase();
+const nuevoCodigo = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
+// Convierte "351 1234567" o "0351 15 1234567" a formato wa.me (549351...)
+function normTel(t){
+  let d = (t || "").replace(/\D/g, "");
+  if (!d) return "";
+  if (d.startsWith("549")) return d;
+  if (d.startsWith("54")) d = d.slice(2);
+  if (d.startsWith("0")) d = d.slice(1);
+  d = d.replace(/^(\d{2,4})15(\d{6,8})$/, "$1$2");
+  return "549" + d;
+}
+function linkWA(a, texto){
+  const tel = normTel(a.telefono);
+  return tel ? `https://wa.me/${tel}?text=${encodeURIComponent(texto)}` : "";
+}
+const textoCodigo = a => `Hola ${a.cliente.split(" ")[0]}! Recibimos tu ${a.auto} en Nano Detailing. Podés seguir el trabajo en ${URL_WEB || "nuestra web"}${URL_WEB ? "/#seguimiento" : ""} con la patente ${a.patente} y el código ${a.codigo}.`;
+const textoEstado = a => `Hola ${a.cliente.split(" ")[0]}! Tu ${a.auto} (${a.patente}) está en: ${ETAPAS[a.etapa]}.${a.nota ? " " + a.nota : ""}${a.etapa === 4 ? " Ya podés pasar a retirarlo de lunes a viernes de 10 a 18 hs." : ""}`;
+
+if (!SUPABASE_URL || !SUPABASE_KEY) {
+  $("l-msg").textContent = "Falta configurar SUPABASE_URL y SUPABASE_KEY al principio del JavaScript de admin.html.";
+}
+const sb = (SUPABASE_URL && SUPABASE_KEY) ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+$("n-servicio").innerHTML = SERVICIOS.map(s => `<option>${s}</option>`).join("");
+
+/* ===== SESIÓN ===== */
+async function mostrar(){
+  const { data:{ session } } = sb ? await sb.auth.getSession() : { data:{ session:null } };
+  $("v-login").classList.toggle("oculto", !!session);
+  $("v-panel").classList.toggle("oculto", !session);
+  $("salir").classList.toggle("oculto", !session);
+  if (session) cargar();
+}
+$("f-login").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!sb) return;
+  $("l-msg").textContent = "Entrando...";
+  const { error } = await sb.auth.signInWithPassword({ email: $("l-email").value.trim(), password: $("l-pass").value });
+  $("l-msg").textContent = error ? "Email o contraseña incorrectos." : "";
+  if (!error) mostrar();
+});
+$("salir").onclick = async () => { await sb.auth.signOut(); mostrar(); };
+
+/* ===== LISTA ===== */
+let autos = [];
+async function cargar(){
+  let q = sb.from("autos").select("*").order("creado", { ascending:false });
+  if (!$("ver-entregados").checked) q = q.eq("activo", true);
+  const { data, error } = await q;
+  if (error) { $("lista").innerHTML = `<p class="msg">Error al cargar: ${esc(error.message)}</p>`; return; }
+  autos = data;
+  if (!autos.length) { $("lista").innerHTML = `<p class="muted">No hay autos cargados${$("ver-entregados").checked ? "" : " en el taller"}.</p>`; return; }
+  $("lista").innerHTML = autos.map(a => `
+    <article class="caja auto ${a.activo ? "" : "entregado"}" data-id="${a.id}">
+      <div class="auto-top">
+        <div><div class="pat">${esc(a.patente)}</div><div>${esc(a.auto)} · ${esc(a.servicio)}</div>
+          <div class="muted">${esc(a.cliente)}${a.telefono ? " · " + esc(a.telefono) : ""}</div></div>
+        <div class="muted">Código <span class="codigo">${esc(a.codigo)}</span></div>
+      </div>
+      <div class="etapas">${ETAPAS.map((et,i) => `<button data-etapa="${i}" class="${i === a.etapa ? "activa" : ""}">${i+1}. ${et}</button>`).join("")}</div>
+      <label>Nota para el cliente<textarea rows="2" data-nota>${esc(a.nota)}</textarea></label>
+      <div class="acciones">
+        <button class="btn sec" data-accion="nota">Guardar nota</button>
+        ${a.telefono ? `<a class="btn wa" target="_blank" rel="noopener" href="${linkWA(a, textoEstado(a))}">Avisar estado</a>
+                        <a class="btn wa" target="_blank" rel="noopener" href="${linkWA(a, textoCodigo(a))}">Mandar código</a>` : ""}
+        ${a.activo ? `<button class="btn sec" data-accion="entregar">Entregado</button>` : `<button class="btn sec" data-accion="reabrir">Volver al taller</button>`}
+      </div>
+      <p class="msg"></p>
+    </article>`).join("");
+}
+$("ver-entregados").onchange = cargar;
+
+async function actualizar(id, cambios, msgEl){
+  msgEl.className = "msg"; msgEl.textContent = "Guardando...";
+  const { error } = await sb.from("autos").update(cambios).eq("id", id);
+  if (error) { msgEl.textContent = "Error: " + error.message; return false; }
+  await cargar();
+  return true;
+}
+$("lista").addEventListener("click", async e => {
+  const card = e.target.closest("[data-id]"); if (!card) return;
+  const id = card.dataset.id, msg = card.querySelector(".msg");
+  if (e.target.dataset.etapa !== undefined) await actualizar(id, { etapa: +e.target.dataset.etapa }, msg);
+  else if (e.target.dataset.accion === "nota") await actualizar(id, { nota: card.querySelector("[data-nota]").value.trim() || null }, msg);
+  else if (e.target.dataset.accion === "entregar") await actualizar(id, { activo:false }, msg);
+  else if (e.target.dataset.accion === "reabrir") await actualizar(id, { activo:true }, msg);
+});
+
+/* ===== NUEVO AUTO ===== */
+$("f-nuevo").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector("button"); btn.disabled = true;
+  const a = {
+    patente: normPatente($("n-patente").value), auto: $("n-auto").value.trim(),
+    cliente: $("n-cliente").value.trim(), telefono: $("n-tel").value.trim() || null,
+    servicio: $("n-servicio").value, nota: $("n-nota").value.trim() || null,
+    codigo: nuevoCodigo(), etapa: 0
+  };
+  const { error } = await sb.from("autos").insert(a);
+  btn.disabled = false;
+  const m = $("n-msg");
+  if (error) { m.className = "msg"; m.textContent = "Error: " + error.message; return; }
+  m.className = "msg ok";
+  m.innerHTML = `Guardado. Código para el cliente: <span class="codigo">${a.codigo}</span>` +
+    (a.telefono ? ` <a class="btn wa" style="margin-left:.5rem" target="_blank" rel="noopener" href="${linkWA(a, textoCodigo(a))}">Mandar por WhatsApp</a>` : "");
+  e.target.reset();
+  cargar();
+});
+
+mostrar();
+</script>
+</body>
+</html>

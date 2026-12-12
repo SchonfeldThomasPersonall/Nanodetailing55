@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nano Detailing | Estética vehicular en Córdoba</title>
+<meta name="description" content="Nano Detailing: car detailing y estética vehicular en Córdoba. Tratamientos de protección, pulido, limpieza de interiores, lavado de motor y más. Reservá tu turno online.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,700;1,800;1,900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== 1. VARIABLES (colores del cartel: rojo y blanco) ===== */
+:root{
+  --rojo:#D7141A;        /* rojo del cartel */
+  --rojo-osc:#A50E13;
+  --blanco:#FFFFFF;
+  --negro:#0E0E0F;
+  --gris:#1A1A1C;
+  --gris-claro:#F3F3F3;
+  --texto:#222;
+  --radio:6px;
+  --titulo:"Barlow Condensed",Impact,"Arial Narrow",sans-serif;
+  --sombra:0 8px 24px rgba(0,0,0,.12);
+  --max:1150px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--texto);background:var(--blanco);line-height:1.6}
+img{max-width:100%;display:block}
+a{color:inherit}
+.contenedor{width:min(100% - 2rem,var(--max));margin-inline:auto}
+section{padding:4.5rem 0}
+h1,h2,h3{font-family:var(--titulo);font-style:italic;font-weight:900;text-transform:uppercase;line-height:.95;letter-spacing:.005em}
+h3{font-weight:800;letter-spacing:.02em}
+h2{font-size:clamp(2.4rem,7vw,3.6rem);margin-bottom:.8rem}
+.sub{color:#666;max-width:620px;margin-bottom:2.2rem}
+.etiqueta{display:inline-flex;align-items:center;gap:.6rem;color:var(--rojo);font-family:var(--titulo);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.18em;font-size:.95rem;margin-bottom:.5rem}
+.etiqueta::before{content:"";width:28px;height:3px;background:var(--rojo);transform:skewX(-30deg)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.85rem 1.6rem;border-radius:3px;font-family:var(--titulo);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.06em;text-decoration:none;border:2px solid transparent;cursor:pointer;font-size:1.15rem;transition:.2s;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.btn-rojo{background:var(--rojo);color:var(--blanco)}
+.btn-rojo:hover{background:var(--rojo-osc)}
+.btn-borde{border-color:var(--blanco);color:var(--blanco);background:transparent;clip-path:none}
+.btn-borde:hover{background:var(--blanco);color:var(--negro)}
+.oscuro{background:var(--negro);color:var(--blanco)}
+.oscuro .sub{color:#aaa}
+
+/* ===== 2. HEADER ===== */
+header{position:sticky;top:0;z-index:50;background:rgba(14,14,15,.95);backdrop-filter:blur(8px);color:var(--blanco)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-family:var(--titulo);font-style:italic;font-weight:900;font-size:1.7rem;text-decoration:none;letter-spacing:.02em;line-height:1}
+.logo span{color:var(--rojo);font-weight:700;text-transform:none;letter-spacing:0}
+.logo sup{color:var(--rojo);font-size:.65em}
+.menu{display:none;list-style:none}
+.menu a{text-decoration:none;font-family:var(--titulo);font-style:italic;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:1.1rem;opacity:.85}
+.menu a:hover{opacity:1;color:var(--rojo)}
+.hamb{background:none;border:0;color:var(--blanco);font-size:1.8rem;cursor:pointer}
+.menu.abierto{display:flex;flex-direction:column;gap:1.2rem;position:absolute;top:64px;left:0;right:0;background:var(--negro);padding:1.5rem 1rem 2rem}
+.nav .btn{display:none}
+
+/* ===== 3. HERO ===== */
+.hero{position:relative;overflow:hidden;min-height:88vh;display:flex;align-items:center;color:var(--blanco);
+  /* SUPUESTO: reemplazar el degradé por un video o foto real del taller */
+  background:linear-gradient(120deg,rgba(14,14,15,.92) 40%,rgba(215,20,26,.55)),radial-gradient(circle at 80% 30%,#3a3a3a,#0e0e0f);}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.hero h1{font-size:clamp(3.2rem,13vw,6.5rem);max-width:820px;margin-bottom:1rem}
+.hero .contenedor{position:relative;z-index:2}
+.piso{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--rojo)}
+.hero h1 em{font-style:normal;color:var(--rojo)}
+.hero p{max-width:560px;font-size:1.1rem;opacity:.9;margin-bottom:2rem}
+.hero .acciones{display:flex;flex-wrap:wrap;gap:.8rem}
+.datos{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;margin-top:2.5rem;font-size:.95rem;opacity:.85}
+.datos span{border-left:3px solid var(--rojo);padding-left:.6rem}
+
+/* ===== 4. SERVICIOS ===== */
+.grilla{display:grid;gap:1.2rem;grid-template-columns:1fr}
+.card{background:var(--blanco);border-radius:var(--radio);box-shadow:var(--sombra);overflow:hidden;display:flex;flex-direction:column;border-left:5px solid var(--rojo)}
+.card .ico{margin-bottom:.6rem}
+.card .cuerpo{padding:1.4rem;flex:1;display:flex;flex-direction:column}
+.card h3{font-size:1.2rem;margin-bottom:.4rem}
+.card p{color:#555;flex:1;margin-bottom:1rem}
+.card button{align-self:flex-start;background:none;border:0;font-family:inherit;color:var(--rojo);font-weight:700;cursor:pointer;font-size:.95rem;padding:0}
+
+/* ===== 5. POR QUÉ ELEGIRNOS ===== */
+.puntos{display:grid;gap:1rem;grid-template-columns:1fr 1fr}
+.punto{background:var(--gris);border-radius:var(--radio);padding:1.3rem}
+.punto strong{display:block;font-family:var(--titulo);font-style:italic;text-transform:uppercase;font-size:1.3rem;margin:.3rem 0}
+.punto span{color:#aaa;font-size:.9rem}
+.punto b,.card .ico{font-family:var(--titulo);font-style:italic;font-weight:900;color:var(--rojo);font-size:1.6rem;line-height:1}
+
+/* ===== 6. TURNOS ===== */
+.reserva{background:var(--gris-claro)}
+form{display:grid;gap:1rem;background:var(--blanco);padding:1.5rem;border-radius:var(--radio);box-shadow:var(--sombra)}
+label{font-weight:600;font-size:.9rem;display:grid;gap:.35rem}
+input,select,textarea{font:inherit;padding:.8rem;border:1.5px solid #ddd;border-radius:10px;width:100%;background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--rojo)}
+.fila{display:grid;gap:1rem}
+.aviso{font-size:.85rem;color:#666}
+.error{color:var(--rojo);font-size:.85rem;min-height:1.2em}
+
+/* ===== 7. SEGUIMIENTO ===== */
+.estado{margin-top:1.5rem;background:var(--gris);border-radius:var(--radio);padding:1.5rem;display:none}
+.estado.visible{display:block}
+.linea{list-style:none;margin-top:1rem;border-left:3px solid #333;padding-left:1.2rem}
+.linea li{position:relative;padding:.4rem 0;color:#888}
+.linea li::before{content:"";position:absolute;left:-1.72rem;top:.75rem;width:13px;height:13px;border-radius:50%;background:#333}
+.linea li.hecho{color:var(--blanco)}
+.linea li.hecho::before{background:var(--rojo)}
+.linea li.actual{color:var(--blanco);font-weight:700}
+.linea li.actual::before{background:var(--blanco);box-shadow:0 0 0 4px var(--rojo)}
+.oscuro input{background:#1f1f22;border-color:#333;color:#fff}
+.oscuro form{background:var(--gris);box-shadow:none}
+
+/* ===== 8. MARCA Y EQUIPO ===== */
+.equipo{display:grid;gap:1.2rem;grid-template-columns:1fr}
+.miembro{text-align:center}
+.foto{aspect-ratio:1;border-radius:var(--radio);background:linear-gradient(135deg,#e9e9e9,#cfcfcf);display:grid;place-items:center;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;color:#999;margin-bottom:.8rem}
+.miembro small{color:var(--rojo);font-weight:700}
+
+/* ===== 9. GALERÍA ===== */
+.filtros{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.5rem}
+.filtros button{border:1.5px solid #444;background:none;color:#ddd;padding:.45rem 1rem;border-radius:999px;cursor:pointer;font-weight:600}
+.filtros button.activo{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.galeria{display:grid;gap:.6rem;grid-template-columns:1fr 1fr}
+.item{aspect-ratio:1;border-radius:10px;overflow:hidden;position:relative;cursor:pointer;background:linear-gradient(135deg,#2a2a2d,#141416);display:grid;place-items:center;color:#666;font-size:.8rem;text-align:center;padding:.5rem}
+.item img,.item video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.item .tag{position:absolute;left:.5rem;bottom:.5rem;background:var(--rojo);color:#fff;font-size:.7rem;font-weight:700;padding:.15rem .5rem;border-radius:6px}
+.item.oculto{display:none}
+.visor{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;place-items:center;z-index:100;padding:1rem}
+.visor.abierto{display:grid}
+.visor img,.visor video{max-height:85vh;max-width:100%;border-radius:10px}
+.visor button{position:absolute;top:1rem;right:1rem;background:none;border:0;color:#fff;font-size:2.2rem;cursor:pointer}
+
+/* ===== 10. OPINIONES / FAQ ===== */
+.opiniones{display:grid;gap:1rem}
+.opinion{background:var(--gris-claro);border-radius:var(--radio);padding:1.3rem}
+.opinion small{font-family:var(--titulo);font-style:italic;font-weight:700;text-transform:uppercase}
+.opinion .estrellas{color:var(--rojo);letter-spacing:.15em}
+details{border-bottom:1px solid #e5e5e5;padding:1rem 0}
+summary{font-family:var(--titulo);font-style:italic;text-transform:uppercase;font-size:1.25rem;font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+summary::after{content:"+";color:var(--rojo);font-size:1.3rem}
+details[open] summary::after{content:"–"}
+details p{margin-top:.6rem;color:#555}
+
+/* ===== 11. CONTACTO / FOOTER ===== */
+.contacto{display:grid;gap:1.5rem}
+.contacto ul{list-style:none;display:grid;gap:1rem}
+.contacto li small{display:block;color:var(--rojo);font-family:var(--titulo);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:.9rem}
+.mapa{border:0;width:100%;min-height:280px;border-radius:var(--radio)}
+footer{background:#000;color:#888;text-align:center;padding:2rem 1rem 6rem;font-size:.85rem}
+.wa-flotante{position:fixed;right:1rem;bottom:1rem;z-index:60;width:58px;height:58px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:var(--sombra)}
+.wa-flotante svg{width:30px;height:30px;fill:#fff}
+
+/* ===== 12. ESCRITORIO ===== */
+@media (min-width:700px){
+  .grilla{grid-template-columns:repeat(2,1fr)}
+  .fila{grid-template-columns:1fr 1fr}
+  .galeria{grid-template-columns:repeat(3,1fr)}
+  .equipo{grid-template-columns:repeat(3,1fr)}
+  .opiniones{grid-template-columns:repeat(3,1fr)}
+  .contacto{grid-template-columns:1fr 1fr}
+}
+@media (min-width:980px){
+  .hamb{display:none}
+  .menu{display:flex;gap:1.6rem}
+  .nav .btn{display:inline-flex;padding:.6rem 1.2rem}
+  .grilla{grid-template-columns:repeat(3,1fr)}
+  .puntos{grid-template-columns:repeat(4,1fr)}
+  .galeria{grid-template-columns:repeat(4,1fr)}
+  .dos-col{display:grid;grid-template-columns:1fr 1.2fr;gap:3rem;align-items:start}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header>
+  <div class="contenedor nav">
+    <a href="#inicio" class="logo">NANO <span>Detailing</span><sup>55</sup></a>
+    <ul class="menu" id="menu">
+      <li><a href="#servicios">Servicios</a></li>
+      <li><a href="#turnos">Turnos</a></li>
+      <li><a href="#seguimiento">Mi auto</a></li>
+      <li><a href="#nosotros">Nosotros</a></li>
+      <li><a href="#galeria">Trabajos</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ul>
+    <a href="#turnos" class="btn btn-rojo">Reservar turno</a>
+    <button class="hamb" id="hamb" aria-label="Abrir menú">☰</button>
+  </div>
+</header>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="inicio">
+  <!-- Cuando tengas el video del taller, descomentá esto:
+  <video autoplay muted loop playsinline poster="img/hero.jpg"><source src="video/hero.mp4" type="video/mp4"></video> -->
+  <div class="contenedor">
+    <span class="etiqueta">Car detailing · Córdoba</span>
+    <h1>Tu auto, <em>como nuevo.</em> O mejor.</h1>
+    <p>Detailing profesional, tratamientos de protección y cuidado en cada detalle. Reservá tu turno online y seguí el trabajo de tu auto desde el celular.</p>
+    <div class="acciones">
+      <a href="#turnos" class="btn btn-rojo">Reservar turno</a>
+      <a href="#galeria" class="btn btn-borde">Ver trabajos</a>
+    </div>
+    <div class="datos">
+      <span>Justo José de Urquiza 2869, Córdoba</span>
+      <span>Lunes a viernes · 10 a 18 hs</span>
+    </div>
+  </div>
+  <div class="piso"></div>
+</section>
+
+<!-- ===== SERVICIOS ===== -->
+<section id="servicios">
+  <div class="contenedor">
+    <span class="etiqueta">Servicios</span>
+    <h2>Lo que hacemos por tu auto</h2>
+    <p class="sub">Elegí el servicio y reservá directo. Si no sabés cuál necesitás, escribinos y te asesoramos.</p>
+    <div class="grilla" id="grilla-servicios"><!-- se llena con JS desde la lista SERVICIOS --></div>
+  </div>
+</section>
+
+<!-- ===== POR QUÉ ===== -->
+<section class="oscuro">
+  <div class="contenedor">
+    <span class="etiqueta">Por qué Nano</span>
+    <h2>Detalle de verdad</h2>
+    <p class="sub">SUPUESTO: textos de ejemplo, confirmar con Lucas.</p>
+    <div class="puntos">
+      <div class="punto"><b>01</b><strong>Productos profesionales</strong><span>Los mismos que vendemos en el local.</span></div>
+      <div class="punto"><b>02</b><strong>Trabajo a mano</strong><span>Cada auto, revisado centímetro a centímetro.</span></div>
+      <div class="punto"><b>03</b><strong>Seguimiento online</strong><span>Mirá en qué etapa está tu auto.</span></div>
+      <div class="punto"><b>04</b><strong>Bajos y modificados</strong><span>También los recibimos y los trabajamos con el cuidado que necesitan.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TURNOS ===== -->
+<section class="reserva" id="turnos">
+  <div class="contenedor dos-col">
+    <div>
+      <span class="etiqueta">Turnos</span>
+      <h2>Reservá tu turno</h2>
+      <p class="sub">Completá el formulario y se abre WhatsApp con tu pedido listo para enviar. Lucas te confirma el horario.</p>
+      <p class="aviso">Atendemos de lunes a viernes de 10 a 18 hs.</p>
+    </div>
+    <form id="form-turno" novalidate>
+      <label>Servicio
+        <select id="t-servicio" required></select>
+      </label>
+      <div class="fila">
+        <label>Nombre<input id="t-nombre" required autocomplete="name"></label>
+        <label>Teléfono<input id="t-tel" type="tel" required autocomplete="tel" placeholder="351..."></label>
+      </div>
+      <div class="fila">
+        <label>Auto (marca y modelo)<input id="t-auto" required placeholder="Ej: VW Gol Trend"></label>
+        <label>Patente<input id="t-patente" placeholder="Ej: AB123CD" style="text-transform:uppercase"></label>
+      </div>
+      <label>Altura del auto (si está modificado)
+        <select id="t-altura">
+          <option>Original</option>
+          <option>Bajo (espirales cortos / suspensión deportiva)</option>
+          <option>Muy bajo (coilovers / suspensión neumática)</option>
+        </select>
+      </label>
+      <div class="fila">
+        <label>Día<input id="t-dia" type="date" required></label>
+        <label>Horario de ingreso
+          <select id="t-hora" required></select>
+        </label>
+      </div>
+      <label>Comentarios (opcional)<textarea id="t-coment" rows="3" placeholder="Estado del auto, dudas, etc."></textarea></label>
+      <p class="error" id="t-error"></p>
+      <button class="btn btn-rojo" type="submit">Enviar pedido por WhatsApp</button>
+    </form>
+  </div>
+</section>
+
+<!-- ===== SEGUIMIENTO ===== -->
+<section class="oscuro" id="seguimiento">
+  <div class="contenedor dos-col">
+    <div>
+      <span class="etiqueta">Mi auto</span>
+      <h2>Seguí el trabajo de tu auto</h2>
+      <p class="sub">Ingresá la patente y el código que te dimos al dejar el auto.</p>
+      <p class="aviso" id="aviso-demo" style="color:#888;display:none">MODO PRUEBA (Supabase sin configurar): probá con patente <b>AB123CD</b> y código <b>123456</b>.</p>
+    </div>
+    <div>
+      <form id="form-seg">
+        <div class="fila">
+          <label>Patente<input id="s-patente" required style="text-transform:uppercase"></label>
+          <label>Código<input id="s-codigo" required inputmode="numeric"></label>
+        </div>
+        <p class="error" id="s-error"></p>
+        <button class="btn btn-rojo" type="submit">Ver estado</button>
+      </form>
+      <div class="estado" id="estado"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MARCA Y EQUIPO ===== -->
+<section id="nosotros">
+  <div class="contenedor">
+    <span class="etiqueta">Nosotros</span>
+    <h2>Nano Detailing</h2>
+    <p class="sub">SUPUESTO: Somos un taller de estética vehicular en Córdoba. Nos apasiona devolverle el brillo a cada auto, con productos profesionales y trabajo hecho a mano. (Reemplazar con la historia real de la marca.)</p>
+    <div class="equipo">
+      <div class="miembro"><div class="foto">Foto</div><h3>Lucas</h3><small>Fundador · Detailer</small></div>
+      <div class="miembro"><div class="foto">Foto</div><h3>Nombre</h3><small>SUPUESTO: Puesto</small></div>
+      <div class="miembro"><div class="foto">Foto</div><h3>Nombre</h3><small>SUPUESTO: Puesto</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== GALERÍA ===== -->
+<section class="oscuro" id="galeria">
+  <div class="contenedor">
+    <span class="etiqueta">Trabajos</span>
+    <h2>Fotos y videos</h2>
+    <p class="sub">Más trabajos en nuestro <a href="https://www.instagram.com/nanodetailing55/" target="_blank" rel="noopener" style="color:var(--rojo)">Instagram @nanodetailing55</a>.</p>
+    <div class="filtros" id="filtros"></div>
+    <div class="galeria" id="galeria-grid"><!-- se llena con JS desde la lista GALERIA --></div>
+  </div>
+</section>
+<div class="visor" id="visor"><button aria-label="Cerrar">×</button><div id="visor-cont"></div></div>
+
+<!-- ===== OPINIONES Y FAQ ===== -->
+<section>
+  <div class="contenedor">
+    <span class="etiqueta">Clientes</span>
+    <h2>Lo que dicen</h2>
+    <p class="sub">SUPUESTO: opiniones de ejemplo. Reemplazar con reseñas reales (Google o Instagram).</p>
+    <div class="opiniones">
+      <div class="opinion"><div class="estrellas">★★★★★</div><p>“Ejemplo de reseña. El auto quedó impecable.”</p><small>— Cliente</small></div>
+      <div class="opinion"><div class="estrellas">★★★★★</div><p>“Ejemplo de reseña. Muy buena atención.”</p><small>— Cliente</small></div>
+      <div class="opinion"><div class="estrellas">★★★★★</div><p>“Ejemplo de reseña. Lo preparé para vender y voló.”</p><small>— Cliente</small></div>
+    </div>
+    <h2 style="margin-top:3.5rem">Preguntas frecuentes</h2>
+    <details><summary>¿Cuánto tarda un servicio?</summary><p>SUPUESTO: depende del servicio. Un lavado detallado lleva unas horas; un tratamiento de protección puede llevar uno o dos días.</p></details>
+    <details><summary>¿Tengo que dejar el auto?</summary><p>SUPUESTO: sí, para la mayoría de los servicios. Te avisamos cuando está listo y podés seguirlo desde “Mi auto”.</p></details>
+    <details><summary>¿Venden productos?</summary><p>Sí, vendemos productos profesionales de detailing. Consultanos por WhatsApp.</p></details>
+    <details><summary>¿Cómo pago?</summary><p>SUPUESTO: efectivo y transferencia. Confirmar medios de pago.</p></details>
+  </div>
+</section>
+
+<!-- ===== CONTACTO ===== -->
+<section class="reserva" id="contacto">
+  <div class="contenedor contacto">
+    <div>
+      <span class="etiqueta">Contacto</span>
+      <h2>Vení al taller</h2>
+      <ul>
+        <li><small>Dirección</small>Justo José de Urquiza 2869, Córdoba</li>
+        <li><small>Horario</small>Lunes a viernes, 10 a 18 hs</li>
+        <li><small>WhatsApp</small><a href="https://wa.me/5493515172725" target="_blank" rel="noopener">+54 9 351 517-2725</a></li>
+        <li><small>Instagram</small><a href="https://www.instagram.com/nanodetailing55/" target="_blank" rel="noopener">@nanodetailing55</a></li>
+      </ul>
+      <p style="margin-top:1.5rem"><a href="#turnos" class="btn btn-rojo">Reservar turno</a></p>
+    </div>
+    <iframe class="mapa" loading="lazy" title="Mapa Nano Detailing"
+      src="https://www.google.com/maps?q=Justo+Jos%C3%A9+de+Urquiza+2869,+C%C3%B3rdoba,+Argentina&output=embed"></iframe>
+  </div>
+</section>
+
+<footer>
+  © <span id="anio"></span> Nano Detailing · Córdoba, Argentina
+</footer>
+
+<a class="wa-flotante" href="https://wa.me/5493515172725" target="_blank" rel="noopener" aria-label="WhatsApp">
+  <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.2z"/></svg>
+</a>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ===== DATOS: editá acá servicios, fotos y autos ===== */
+const WHATSAPP = "5493515172725";
+
+// SUPABASE: pegá acá los datos de tu proyecto (Supabase > Project Settings > API Keys).
+// La "publishable key" (o "anon key") es pública y puede ir en la web; la "secret key" NUNCA.
+const SUPABASE_URL = "";   // ej: "https://abcdefgh.supabase.co"
+const SUPABASE_KEY = "";   // ej: "sb_publishable_..."
+const CONFIGURADO = !!(SUPABASE_URL && SUPABASE_KEY);
+const sb = (CONFIGURADO && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+// SUPUESTO: descripciones de ejemplo, confirmar con Lucas
+const SERVICIOS = [
+  {nombre:"Tratamiento de protección", desc:"Sellado o cerámico que protege la pintura y mantiene el brillo por más tiempo."},
+  {nombre:"Abrillantado", desc:"Devolvemos el brillo y la profundidad del color de tu pintura."},
+  {nombre:"Preparación para venta", desc:"Dejamos tu auto listo para las fotos y para venderlo mejor."},
+  {nombre:"Pulido de ópticas", desc:"Faros transparentes de nuevo: mejor visibilidad y mejor estética."},
+  {nombre:"Limpieza de interiores", desc:"Tapizados, alfombras, plásticos y techo, a fondo."},
+  {nombre:"Lavado detallado", desc:"Lavado completo a mano, llantas, pasaruedas y secado sin marcas."},
+  {nombre:"Lavado de motor", desc:"Limpieza segura del vano motor y protección de plásticos."},
+  {nombre:"Microbollos", desc:"Sacamos bollitos sin pintar, cuidando la pintura original."},
+  {nombre:"Productos profesionales", desc:"Venta de productos de detailing para cuidar tu auto en casa."}
+];
+
+// Galería: poné el nombre del archivo en "src" cuando tengas las fotos (ej: "img/pulido1.jpg").
+// tipo: "foto" o "video". cat: categoría para el filtro.
+const GALERIA = [
+  {tipo:"foto", cat:"Exterior",  src:"", titulo:"Abrillantado"},
+  {tipo:"foto", cat:"Interior",  src:"", titulo:"Limpieza de interiores"},
+  {tipo:"foto", cat:"Ópticas",   src:"", titulo:"Pulido de ópticas"},
+  {tipo:"video",cat:"Exterior",  src:"", titulo:"Tratamiento de protección"},
+  {tipo:"foto", cat:"Motor",     src:"", titulo:"Lavado de motor"},
+  {tipo:"foto", cat:"Exterior",  src:"", titulo:"Preparación para venta"},
+  {tipo:"foto", cat:"Interior",  src:"", titulo:"Tapizados"},
+  {tipo:"video",cat:"Exterior",  src:"", titulo:"Microbollos"}
+];
+
+// Etapas del trabajo (las mismas que usa el panel admin.html).
+const ETAPAS = ["Recibido","Lavado y descontaminado","En proceso","Control de calidad","Listo para retirar"];
+// Solo se usa si Supabase no está configurado:
+const AUTOS_DEMO = {
+  "AB123CD": {codigo:"123456", cliente:"Cliente de prueba", auto:"VW Gol Trend", servicio:"Abrillantado", etapa:2, nota:"Estamos con la segunda pasada de pulido."}
+};
+
+/* ===== MENÚ ===== */
+const menu = document.getElementById("menu");
+document.getElementById("hamb").onclick = () => menu.classList.toggle("abierto");
+menu.querySelectorAll("a").forEach(a => a.onclick = () => menu.classList.remove("abierto"));
+
+/* ===== SERVICIOS + SELECT DEL FORMULARIO ===== */
+const grilla = document.getElementById("grilla-servicios");
+const selServ = document.getElementById("t-servicio");
+selServ.innerHTML = '<option value="">Elegí un servicio</option>';
+SERVICIOS.forEach((s, i) => {
+  grilla.insertAdjacentHTML("beforeend",
+    `<article class="card"><div class="cuerpo"><div class="ico">${String(i + 1).padStart(2, "0")}</div><h3>${s.nombre}</h3><p>${s.desc}</p>
+     <button data-serv="${s.nombre}">Reservar este servicio →</button></div></article>`);
+  selServ.insertAdjacentHTML("beforeend", `<option>${s.nombre}</option>`);
+});
+selServ.insertAdjacentHTML("beforeend", "<option>No sé, quiero asesoramiento</option>");
+grilla.addEventListener("click", e => {
+  const b = e.target.closest("button[data-serv]");
+  if (!b) return;
+  selServ.value = b.dataset.serv;
+  document.getElementById("turnos").scrollIntoView();
+});
+
+/* ===== TURNOS (lunes a viernes, 10 a 18) ===== */
+const selHora = document.getElementById("t-hora");
+for (let h = 10; h < 18; h++) selHora.insertAdjacentHTML("beforeend", `<option>${h}:00</option>`);
+const inDia = document.getElementById("t-dia");
+const hoy = new Date(); hoy.setMinutes(hoy.getMinutes() - hoy.getTimezoneOffset());
+inDia.min = hoy.toISOString().slice(0,10);
+
+document.getElementById("form-turno").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = id => document.getElementById(id).value.trim();
+  const err = document.getElementById("t-error");
+  if (!v("t-servicio") || !v("t-nombre") || !v("t-tel") || !v("t-auto") || !v("t-dia")) {
+    err.textContent = "Completá servicio, nombre, teléfono, auto y día."; return;
+  }
+  const dia = new Date(v("t-dia") + "T12:00");
+  if (dia.getDay() === 0 || dia.getDay() === 6) { err.textContent = "Atendemos de lunes a viernes. Elegí otro día."; return; }
+  err.textContent = "";
+  const fecha = dia.toLocaleDateString("es-AR", {weekday:"long", day:"numeric", month:"long"});
+  const msg = `Hola Nano! Quiero reservar un turno:%0A` +
+    `• Servicio: ${v("t-servicio")}%0A• Día: ${fecha} a las ${v("t-hora")}%0A` +
+    `• Auto: ${v("t-auto")}${v("t-patente") ? " (" + v("t-patente").toUpperCase() + ")" : ""}%0A` +
+    `• Altura: ${v("t-altura")}%0A` +
+    `• Nombre: ${v("t-nombre")} · Tel: ${v("t-tel")}` +
+    (v("t-coment") ? `%0A• Comentario: ${v("t-coment")}` : "");
+  window.open(`https://wa.me/${WHATSAPP}?text=${msg.split("%0A").map(encodeURIComponent).join("%0A")}`, "_blank");
+});
+
+/* ===== SEGUIMIENTO ===== */
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+if (!CONFIGURADO) document.getElementById("aviso-demo").style.display = "block";
+document.getElementById("form-seg").addEventListener("submit", async e => {
+  e.preventDefault();
+  const pat = document.getElementById("s-patente").value.replace(/\s|-/g,"").toUpperCase();
+  const cod = document.getElementById("s-codigo").value.trim();
+  const caja = document.getElementById("estado");
+  const err = document.getElementById("s-error");
+  const btn = e.target.querySelector("button");
+  caja.classList.remove("visible");
+  let a = null;
+  if (CONFIGURADO && !sb) { err.textContent = "No pudimos consultar ahora. Probá de nuevo en un rato."; return; }
+  if (sb) {
+    btn.disabled = true; err.textContent = "Buscando...";
+    const { data, error } = await sb.rpc("consultar_auto", { p_patente: pat, p_codigo: cod });
+    btn.disabled = false;
+    if (error) { err.textContent = "No pudimos consultar ahora. Probá de nuevo en un rato."; return; }
+    a = data && data[0];
+  } else {
+    const d = AUTOS_DEMO[pat];
+    if (d && d.codigo === cod) a = d;
+  }
+  if (!a) { err.textContent = "No encontramos ese auto. Revisá la patente y el código."; return; }
+  err.textContent = "";
+  const fecha = a.actualizado ? new Date(a.actualizado).toLocaleString("es-AR", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}) : "";
+  caja.innerHTML = `<strong>${esc(a.auto)} · ${esc(pat)}</strong><br><small style="color:#aaa">${esc(a.servicio)} · ${esc(a.cliente)}</small>
+    <ul class="linea">${ETAPAS.map((et,i) => `<li class="${i < a.etapa ? "hecho" : i === a.etapa ? "actual" : ""}">${et}</li>`).join("")}</ul>
+    ${a.nota ? `<p style="margin-top:1rem;border-left:3px solid var(--rojo);padding-left:.7rem">${esc(a.nota)}</p>` : ""}
+    ${fecha ? `<p style="margin-top:.5rem;color:#777;font-size:.85rem">Actualizado: ${fecha}</p>` : ""}`;
+  caja.classList.add("visible");
+});
+
+/* ===== GALERÍA + FILTROS + VISOR ===== */
+const gg = document.getElementById("galeria-grid");
+GALERIA.forEach((g,i) => {
+  const media = !g.src ? `<span>${g.titulo}<br>(${g.tipo} pendiente)</span>`
+    : g.tipo === "video" ? `<video src="${g.src}" muted playsinline preload="metadata"></video>`
+    : `<img src="${g.src}" alt="${g.titulo}" loading="lazy">`;
+  gg.insertAdjacentHTML("beforeend", `<div class="item" data-cat="${g.cat}" data-i="${i}">${media}<span class="tag">${g.tipo === "video" ? "▶ " : ""}${g.cat}</span></div>`);
+});
+const cats = ["Todos", ...new Set(GALERIA.map(g => g.cat))];
+const filtros = document.getElementById("filtros");
+cats.forEach((c,i) => filtros.insertAdjacentHTML("beforeend", `<button class="${i ? "" : "activo"}">${c}</button>`));
+filtros.addEventListener("click", e => {
+  if (e.target.tagName !== "BUTTON") return;
+  filtros.querySelectorAll("button").forEach(b => b.classList.toggle("activo", b === e.target));
+  const c = e.target.textContent;
+  gg.querySelectorAll(".item").forEach(it => it.classList.toggle("oculto", c !== "Todos" && it.dataset.cat !== c));
+});
+const visor = document.getElementById("visor"), vc = document.getElementById("visor-cont");
+gg.addEventListener("click", e => {
+  const it = e.target.closest(".item"); if (!it) return;
+  const g = GALERIA[it.dataset.i]; if (!g.src) return;
+  vc.innerHTML = g.tipo === "video" ? `<video src="${g.src}" controls autoplay playsinline></video>` : `<img src="${g.src}" alt="${g.titulo}">`;
+  visor.classList.add("abierto");
+});
+visor.addEventListener("click", e => { if (e.target === visor || e.target.tagName === "BUTTON") { visor.classList.remove("abierto"); vc.innerHTML = ""; } });
+
+document.getElementById("anio").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
