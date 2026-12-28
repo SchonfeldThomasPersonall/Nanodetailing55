@@ -150,10 +150,36 @@ footer{background:#000;color:#888;text-align:center;padding:2rem 1rem 6rem;font-
 .wa-flotante{position:fixed;right:1rem;bottom:1rem;z-index:60;width:58px;height:58px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:var(--sombra)}
 .wa-flotante svg{width:30px;height:30px;fill:#fff}
 
+/* ===== 11b. COTIZADOR ===== */
+.card .precio{flex:none;font-family:var(--titulo);font-style:italic;font-weight:800;font-size:1.25rem;line-height:1.1;color:var(--negro)}
+.cotizador{display:grid;gap:1.2rem}
+.cotizador form{align-content:start}
+.vehiculos{border:0;display:grid;gap:.6rem;grid-template-columns:1fr;min-width:0}
+.vehiculos legend{font-weight:600;font-size:.9rem;margin-bottom:.35rem}
+.vehiculos label{position:relative;display:block;cursor:pointer;border:1.5px solid #ddd;border-radius:var(--radio);padding:.8rem 1rem;transition:.2s}
+.vehiculos input{position:absolute;opacity:0;width:1px;height:1px;padding:0}
+.vehiculos b{display:block;font-family:var(--titulo);font-style:italic;font-weight:800;text-transform:uppercase;font-size:1.3rem;line-height:1.1}
+.vehiculos small{color:#666;font-weight:400}
+.vehiculos label:has(input:checked){border-color:var(--rojo);box-shadow:inset 5px 0 0 var(--rojo)}
+.vehiculos label:has(input:focus-visible){outline:3px solid var(--rojo);outline-offset:2px}
+.resultado{background:var(--negro);color:var(--blanco);border-radius:var(--radio);padding:1.5rem;display:flex;flex-direction:column;justify-content:center;gap:.8rem;border-left:5px solid var(--rojo)}
+.resultado .detalle,.resultado .aviso{color:#bbb}
+.resultado .monto{font-family:var(--titulo);font-style:italic;font-weight:900;text-transform:uppercase;font-size:clamp(2.4rem,9vw,3.6rem);line-height:.95}
+.resultado .acciones{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:.4rem}
+.resultado .error{color:#ff7a7e}
+.resultado .error:empty{display:none}
+.estimado{border-left:3px solid var(--rojo);padding-left:.7rem;font-size:.95rem}
+
+/* ===== 11c. PRODUCTOS ===== */
+.producto .imagen{aspect-ratio:4/3;background:var(--gris-claro);display:grid;place-items:center;color:#767676;font-size:.85rem}
+.producto .imagen img{width:100%;height:100%;object-fit:contain}
+.sin-productos{background:var(--gris-claro);border-left:5px solid var(--rojo);border-radius:var(--radio);padding:1.5rem;display:grid;gap:1rem;justify-items:start}
+
 /* ===== 12. ESCRITORIO ===== */
 @media (min-width:700px){
   .grilla{grid-template-columns:repeat(2,1fr)}
   .fila{grid-template-columns:1fr 1fr}
+  .vehiculos{grid-template-columns:repeat(3,1fr)}
   .galeria{grid-template-columns:repeat(3,1fr)}
   .equipo{grid-template-columns:repeat(3,1fr)}
   .opiniones{grid-template-columns:repeat(3,1fr)}
@@ -166,7 +192,13 @@ footer{background:#000;color:#888;text-align:center;padding:2rem 1rem 6rem;font-
   .grilla{grid-template-columns:repeat(3,1fr)}
   .puntos{grid-template-columns:repeat(4,1fr)}
   .galeria{grid-template-columns:repeat(4,1fr)}
+  .cotizador{grid-template-columns:1.2fr 1fr}
   .dos-col{display:grid;grid-template-columns:1fr 1.2fr;gap:3rem;align-items:start}
+}
+@media (min-width:980px) and (max-width:1179px){
+  .menu{gap:.9rem}
+  .menu a{font-size:1rem}
+  .nav .btn{font-size:1rem;padding:.5rem .9rem}
 }
 </style>
 </head>
@@ -178,7 +210,9 @@ footer{background:#000;color:#888;text-align:center;padding:2rem 1rem 6rem;font-
     <a href="#inicio" class="logo">NANO <span>Detailing</span><sup>55</sup></a>
     <ul class="menu" id="menu">
       <li><a href="#servicios">Servicios</a></li>
+      <li><a href="#cotizador">Cotizador</a></li>
       <li><a href="#turnos">Turnos</a></li>
+      <li><a href="#productos">Productos</a></li>
       <li><a href="#seguimiento">Mi auto</a></li>
       <li><a href="#nosotros">Nosotros</a></li>
       <li><a href="#galeria">Trabajos</a></li>
@@ -214,8 +248,36 @@ footer{background:#000;color:#888;text-align:center;padding:2rem 1rem 6rem;font-
   <div class="contenedor">
     <span class="etiqueta">Servicios</span>
     <h2>Lo que hacemos por tu auto</h2>
-    <p class="sub">Elegí el servicio y reservá directo. Si no sabés cuál necesitás, escribinos y te asesoramos.</p>
+    <p class="sub">Elegí el servicio y cotizalo para tu vehículo. Si no sabés cuál necesitás, escribinos y te asesoramos.</p>
     <div class="grilla" id="grilla-servicios"><!-- se llena con JS desde la lista SERVICIOS --></div>
+  </div>
+</section>
+
+<!-- ===== COTIZADOR ===== -->
+<section class="reserva" id="cotizador">
+  <div class="contenedor">
+    <span class="etiqueta">Cotizador</span>
+    <h2>Cotizá tu vehículo</h2>
+    <p class="sub">Elegí qué vehículo tenés y el servicio que buscás. El precio final se confirma viendo el vehículo.</p>
+    <div class="cotizador">
+      <form id="form-coti" novalidate>
+        <fieldset class="vehiculos" id="c-vehiculos"><legend>Tipo de vehículo</legend><!-- se llena con JS desde la lista VEHICULOS --></fieldset>
+        <label>Servicio<select id="c-servicio"></select></label>
+        <label>Marca y modelo<input id="c-auto" placeholder="Ej: VW Gol Trend 2018"></label>
+      </form>
+      <div class="resultado">
+        <div aria-live="polite">
+          <p class="detalle" id="c-detalle"></p>
+          <p class="monto" id="c-monto"></p>
+        </div>
+        <p class="aviso texto-sena"></p>
+        <p class="error" id="c-error" role="alert"></p>
+        <div class="acciones">
+          <button class="btn btn-rojo" type="button" id="c-reservar">Reservar turno</button>
+          <button class="btn btn-borde" type="button" id="c-consultar">Consultar por WhatsApp</button>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -242,17 +304,20 @@ footer{background:#000;color:#888;text-align:center;padding:2rem 1rem 6rem;font-
       <h2>Reservá tu turno</h2>
       <p class="sub">Completá el formulario y se abre WhatsApp con tu pedido listo para enviar. Lucas te confirma el horario.</p>
       <p class="aviso">Atendemos de lunes a viernes de 10 a 18 hs.</p>
+      <p class="aviso texto-sena"></p>
     </div>
     <form id="form-turno" novalidate>
-      <label>Servicio
-        <select id="t-servicio" required></select>
-      </label>
+      <div class="fila">
+        <label>Tipo de vehículo<select id="t-vehiculo" required></select></label>
+        <label>Servicio<select id="t-servicio" required></select></label>
+      </div>
+      <p class="estimado" id="t-estimado" aria-live="polite" hidden></p>
       <div class="fila">
         <label>Nombre<input id="t-nombre" required autocomplete="name"></label>
         <label>Teléfono<input id="t-tel" type="tel" required autocomplete="tel" placeholder="351..."></label>
       </div>
       <div class="fila">
-        <label>Auto (marca y modelo)<input id="t-auto" required placeholder="Ej: VW Gol Trend"></label>
+        <label>Marca y modelo<input id="t-auto" required placeholder="Ej: VW Gol Trend"></label>
         <label>Patente<input id="t-patente" placeholder="Ej: AB123CD" style="text-transform:uppercase"></label>
       </div>
       <label>Altura del auto (si está modificado)
@@ -272,6 +337,16 @@ footer{background:#000;color:#888;text-align:center;padding:2rem 1rem 6rem;font-
       <p class="error" id="t-error"></p>
       <button class="btn btn-rojo" type="submit">Enviar pedido por WhatsApp</button>
     </form>
+  </div>
+</section>
+
+<!-- ===== PRODUCTOS ===== -->
+<section id="productos">
+  <div class="contenedor">
+    <span class="etiqueta">Productos</span>
+    <h2>Cuidalo también en casa</h2>
+    <p class="sub">Vendemos productos profesionales de detailing. Consultanos precio y stock por WhatsApp.</p>
+    <div id="grilla-productos"><!-- se llena con JS desde la lista PRODUCTOS --></div>
   </div>
 </section>
 
@@ -338,7 +413,7 @@ footer{background:#000;color:#888;text-align:center;padding:2rem 1rem 6rem;font-
     <h2 style="margin-top:3.5rem">Preguntas frecuentes</h2>
     <details><summary>¿Cuánto tarda un servicio?</summary><p>SUPUESTO: depende del servicio. Un lavado detallado lleva unas horas; un tratamiento de protección puede llevar uno o dos días.</p></details>
     <details><summary>¿Tengo que dejar el auto?</summary><p>SUPUESTO: sí, para la mayoría de los servicios. Te avisamos cuando está listo y podés seguirlo desde “Mi auto”.</p></details>
-    <details><summary>¿Venden productos?</summary><p>Sí, vendemos productos profesionales de detailing. Consultanos por WhatsApp.</p></details>
+    <details><summary>¿Venden productos?</summary><p>Sí, vendemos productos profesionales de detailing. Mirá la sección <a href="#productos">Productos</a> y consultanos por WhatsApp.</p></details>
     <details><summary>¿Cómo pago?</summary><p>SUPUESTO: efectivo y transferencia. Confirmar medios de pago.</p></details>
   </div>
 </section>
@@ -352,7 +427,7 @@ footer{background:#000;color:#888;text-align:center;padding:2rem 1rem 6rem;font-
       <ul>
         <li><small>Dirección</small>Justo José de Urquiza 2869, Córdoba</li>
         <li><small>Horario</small>Lunes a viernes, 10 a 18 hs</li>
-        <li><small>WhatsApp</small><a href="https://wa.me/5493515172725" target="_blank" rel="noopener">+54 9 351 517-2725</a></li>
+        <li><small>WhatsApp</small><a class="wa-consulta" href="https://wa.me/5493515172725" target="_blank" rel="noopener">+54 9 351 517-2725</a></li>
         <li><small>Instagram</small><a href="https://www.instagram.com/nanodetailing55/" target="_blank" rel="noopener">@nanodetailing55</a></li>
       </ul>
       <p style="margin-top:1.5rem"><a href="#turnos" class="btn btn-rojo">Reservar turno</a></p>
@@ -366,7 +441,7 @@ footer{background:#000;color:#888;text-align:center;padding:2rem 1rem 6rem;font-
   © <span id="anio"></span> Nano Detailing · Córdoba, Argentina
 </footer>
 
-<a class="wa-flotante" href="https://wa.me/5493515172725" target="_blank" rel="noopener" aria-label="WhatsApp">
+<a class="wa-flotante wa-consulta" href="https://wa.me/5493515172725" target="_blank" rel="noopener" aria-label="WhatsApp">
   <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.2z"/></svg>
 </a>
 
@@ -377,22 +452,52 @@ const WHATSAPP = "5493515172725";
 
 // SUPABASE: pegá acá los datos de tu proyecto (Supabase > Project Settings > API Keys).
 // La "publishable key" (o "anon key") es pública y puede ir en la web; la "secret key" NUNCA.
-const SUPABASE_URL = "";   // ej: "https://abcdefgh.supabase.co"
-const SUPABASE_KEY = "";   // ej: "sb_publishable_..."
+const SUPABASE_URL = "https://xpzzbktgaigmgdexvojs.supabase.co";   // ej: "https://abcdefgh.supabase.co"
+const SUPABASE_KEY = "sb_publishable_lMCLqIGQf--aJJuGkA0xJQ_I31v6RDx";   // ej: "sb_publishable_..."
 const CONFIGURADO = !!(SUPABASE_URL && SUPABASE_KEY);
 const sb = (CONFIGURADO && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
+// TIPOS DE VEHÍCULO del cotizador
+const VEHICULOS = [
+  {id:"auto",      nombre:"Auto",      ej:"Hatch, sedán o coupé"},
+  {id:"suv",       nombre:"SUV",       ej:"Utilitario deportivo"},
+  {id:"camioneta", nombre:"Camioneta", ej:"Pick-up o furgón"}
+];
+
+// SEÑA: monto o porcentaje, como texto. Ej: "$10.000" o "30%". Vacío = se avisa que hay seña, sin monto.
+const SENA = "";
+
+// RECARGO GENERAL: cuánto se suma al precio de auto en todos los servicios que no tengan
+// un valor propio para ese vehículo. null = sin definir (muestra "Precio a consultar").
+const RECARGO = {suv:null, camioneta:null};
+
+// PRECIOS "desde", en pesos y sin puntos. Para cada vehículo podés poner:
+//   75000     un precio propio
+//   "+15000"  lo que se le suma al precio de auto (con comillas)
+//   null      sin definir: usa RECARGO; si tampoco hay, muestra "Precio a consultar"
+// Ejemplo:  precio:{auto:60000, suv:"+15000", camioneta:90000}
 // SUPUESTO: descripciones de ejemplo, confirmar con Lucas
 const SERVICIOS = [
-  {nombre:"Tratamiento de protección", desc:"Sellado o cerámico que protege la pintura y mantiene el brillo por más tiempo."},
-  {nombre:"Abrillantado", desc:"Devolvemos el brillo y la profundidad del color de tu pintura."},
-  {nombre:"Preparación para venta", desc:"Dejamos tu auto listo para las fotos y para venderlo mejor."},
-  {nombre:"Pulido de ópticas", desc:"Faros transparentes de nuevo: mejor visibilidad y mejor estética."},
-  {nombre:"Limpieza de interiores", desc:"Tapizados, alfombras, plásticos y techo, a fondo."},
-  {nombre:"Lavado detallado", desc:"Lavado completo a mano, llantas, pasaruedas y secado sin marcas."},
-  {nombre:"Lavado de motor", desc:"Limpieza segura del vano motor y protección de plásticos."},
-  {nombre:"Microbollos", desc:"Sacamos bollitos sin pintar, cuidando la pintura original."},
-  {nombre:"Productos profesionales", desc:"Venta de productos de detailing para cuidar tu auto en casa."}
+  {nombre:"Tratamiento de protección", precio:{auto:null, suv:null, camioneta:null}, desc:"Sellado o cerámico que protege la pintura y mantiene el brillo por más tiempo."},
+  {nombre:"Abrillantado",              precio:{auto:null, suv:null, camioneta:null}, desc:"Devolvemos el brillo y la profundidad del color de tu pintura."},
+  {nombre:"Lavado detallado",          precio:{auto:null, suv:null, camioneta:null}, desc:"Lavado completo a mano, llantas, pasaruedas y secado sin marcas."},
+  {nombre:"Limpieza de interiores",    precio:{auto:null, suv:null, camioneta:null}, desc:"Tapizados, alfombras, plásticos y techo, a fondo."},
+  {nombre:"Microbollos",               precio:{auto:null, suv:null, camioneta:null}, desc:"Sacamos bollitos sin pintar, cuidando la pintura original."},
+  {nombre:"Polarizado",                precio:{auto:null, suv:null, camioneta:null}, desc:"Láminas para los vidrios: menos calor, más privacidad y mejor estética."},
+  {nombre:"PPF",                       precio:{auto:null, suv:null, camioneta:null}, desc:"Film transparente que protege la pintura de piedras y rayones."},
+  {nombre:"Ploteo",                    precio:{auto:null, suv:null, camioneta:null}, desc:"Cambiá el color o sumá detalles en vinilo sin tocar la pintura original."},
+  {nombre:"Pulido de ópticas",         precio:{auto:null, suv:null, camioneta:null}, desc:"Faros transparentes de nuevo: mejor visibilidad y mejor estética."},
+  {nombre:"Pulido de cristales",       precio:{auto:null, suv:null, camioneta:null}, desc:"Sacamos manchas y marcas de los vidrios para que veas mejor."},
+  {nombre:"Restauración de llantas",   precio:{auto:null, suv:null, camioneta:null}, desc:"Recuperamos llantas gastadas o marcadas y les devolvemos la terminación."},
+  {nombre:"Lavado de motor",           precio:{auto:null, suv:null, camioneta:null}, desc:"Limpieza segura del vano motor y protección de plásticos."},
+  {nombre:"Preparación para venta",    precio:{auto:null, suv:null, camioneta:null}, desc:"Dejamos tu auto listo para las fotos y para venderlo mejor."}
+];
+const ASESORAMIENTO = "No sé, quiero asesoramiento";
+
+// PRODUCTOS: copiá esta línea dentro de la lista por cada producto (precio null = "Precio a consultar"):
+//   {nombre:"Nombre del producto", desc:"Para qué sirve.", precio:null, foto:"img/producto1.jpg"},
+// Con la lista vacía, la sección muestra un botón para consultar por WhatsApp.
+const PRODUCTOS = [
 ];
 
 // Galería: poné el nombre del archivo en "src" cuando tengas las fotos (ej: "img/pulido1.jpg").
@@ -420,23 +525,93 @@ const menu = document.getElementById("menu");
 document.getElementById("hamb").onclick = () => menu.classList.toggle("abierto");
 menu.querySelectorAll("a").forEach(a => a.onclick = () => menu.classList.remove("abierto"));
 
-/* ===== SERVICIOS + SELECT DEL FORMULARIO ===== */
-const grilla = document.getElementById("grilla-servicios");
-const selServ = document.getElementById("t-servicio");
-selServ.innerHTML = '<option value="">Elegí un servicio</option>';
-SERVICIOS.forEach((s, i) => {
-  grilla.insertAdjacentHTML("beforeend",
-    `<article class="card"><div class="cuerpo"><div class="ico">${String(i + 1).padStart(2, "0")}</div><h3>${s.nombre}</h3><p>${s.desc}</p>
-     <button data-serv="${s.nombre}">Reservar este servicio →</button></div></article>`);
-  selServ.insertAdjacentHTML("beforeend", `<option>${s.nombre}</option>`);
-});
-selServ.insertAdjacentHTML("beforeend", "<option>No sé, quiero asesoramiento</option>");
+/* ===== PRECIOS Y WHATSAPP ===== */
+const $id = id => document.getElementById(id);
+const pesos = n => "$" + n.toLocaleString("es-AR");
+const linkWa = lineas => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(lineas.join("\n"))}`;
+const nombreVehiculo = id => (VEHICULOS.find(x => x.id === id) || {}).nombre || "";
+
+// Devuelve el precio "desde" en número, o null si hay que consultarlo
+function precioDesde(servicio, vehiculo) {
+  const s = SERVICIOS.find(x => x.nombre === servicio);
+  if (!s) return null;
+  const propio = s.precio[vehiculo];
+  if (typeof propio === "number") return propio;
+  if (vehiculo === "auto" || typeof s.precio.auto !== "number") return null;
+  const suma = propio ?? RECARGO[vehiculo];
+  return suma == null || suma === "" || isNaN(Number(suma)) ? null : s.precio.auto + Number(suma);
+}
+const textoPrecio = n => n === null ? "Precio a consultar" : "Desde " + pesos(n);
+
+document.querySelectorAll(".texto-sena").forEach(p => p.textContent =
+  SENA ? `Para confirmar el turno se pide una seña de ${SENA}.` : "Para confirmar el turno se pide una seña. El monto te lo pasamos por WhatsApp.");
+document.querySelectorAll(".wa-consulta").forEach(a => a.href =
+  linkWa(["Hola Nano! Quiero hacer una consulta.", "• Vehículo (marca y modelo): ", "• Servicio: "]));
+
+/* ===== SERVICIOS + SELECTS ===== */
+const grilla = $id("grilla-servicios");
+const selServ = $id("t-servicio"), selVeh = $id("t-vehiculo"), cServ = $id("c-servicio");
+SERVICIOS.forEach((s, i) => grilla.insertAdjacentHTML("beforeend",
+  `<article class="card"><div class="cuerpo"><div class="ico">${String(i + 1).padStart(2, "0")}</div><h3>${s.nombre}</h3><p>${s.desc}</p>
+   <p class="precio">${textoPrecio(precioDesde(s.nombre, "auto"))}</p>
+   <button data-serv="${s.nombre}">Cotizar este servicio →</button></div></article>`));
+selServ.innerHTML = cServ.innerHTML = '<option value="">Elegí un servicio</option>' +
+  [...SERVICIOS.map(s => s.nombre), ASESORAMIENTO].map(n => `<option>${n}</option>`).join("");
+selVeh.innerHTML = '<option value="">Elegí tu vehículo</option>' +
+  VEHICULOS.map(x => `<option value="${x.id}">${x.nombre}</option>`).join("");
+
+/* ===== COTIZADOR ===== */
+$id("c-vehiculos").insertAdjacentHTML("beforeend", VEHICULOS.map(x =>
+  `<label><input type="radio" name="c-vehiculo" value="${x.id}"><b>${x.nombre}</b><small>${x.ej}</small></label>`).join(""));
+const cVehiculo = () => (document.querySelector('input[name="c-vehiculo"]:checked') || {}).value || "";
+
+function cotizar() {
+  const veh = cVehiculo(), serv = cServ.value;
+  $id("c-error").textContent = "";
+  $id("c-detalle").textContent = veh && serv ? `${nombreVehiculo(veh)} · ${serv}` : "Elegí tipo de vehículo y servicio";
+  $id("c-monto").textContent = veh && serv ? textoPrecio(precioDesde(serv, veh)) : "Tu precio";
+}
+$id("form-coti").addEventListener("input", cotizar);
+$id("form-coti").addEventListener("submit", e => e.preventDefault());
+cotizar();
+
 grilla.addEventListener("click", e => {
   const b = e.target.closest("button[data-serv]");
   if (!b) return;
-  selServ.value = b.dataset.serv;
-  document.getElementById("turnos").scrollIntoView();
+  cServ.value = b.dataset.serv;
+  cotizar();
+  $id("cotizador").scrollIntoView();
 });
+
+$id("c-consultar").onclick = () => {
+  const veh = cVehiculo(), serv = cServ.value, modelo = $id("c-auto").value.trim();
+  if (!veh || !serv || !modelo) { $id("c-error").textContent = "Completá tipo de vehículo, servicio, y marca y modelo."; return; }
+  window.open(linkWa(["Hola Nano! Quiero consultar por un servicio:",
+    `• Vehículo: ${modelo} (${nombreVehiculo(veh)})`, `• Servicio: ${serv}`,
+    `• Precio estimado en la web: ${textoPrecio(precioDesde(serv, veh))}`]), "_blank");
+};
+// Pasa lo elegido al formulario de turnos
+$id("c-reservar").onclick = () => {
+  if (cVehiculo()) selVeh.value = cVehiculo();
+  if (cServ.value) selServ.value = cServ.value;
+  if ($id("c-auto").value.trim()) $id("t-auto").value = $id("c-auto").value.trim();
+  estimarTurno();
+  $id("turnos").scrollIntoView();
+};
+
+/* ===== PRODUCTOS ===== */
+const gp = $id("grilla-productos");
+if (PRODUCTOS.length) {
+  gp.className = "grilla";
+  gp.innerHTML = PRODUCTOS.map(p => `<article class="card producto">
+    <div class="imagen">${p.foto ? `<img src="${p.foto}" alt="${p.nombre}" loading="lazy">` : "Foto pendiente"}</div>
+    <div class="cuerpo"><h3>${p.nombre}</h3><p>${p.desc || ""}</p>
+    <p class="precio">${typeof p.precio === "number" ? pesos(p.precio) : "Precio a consultar"}</p>
+    <a class="btn btn-rojo" target="_blank" rel="noopener" href="${linkWa([`Hola Nano! Quiero consultar por este producto: ${p.nombre}`])}">Consultar</a></div></article>`).join("");
+} else {
+  gp.innerHTML = `<div class="sin-productos"><p>Contanos qué querés limpiar o proteger y te recomendamos el producto.</p>
+    <a class="btn btn-rojo" target="_blank" rel="noopener" href="${linkWa(["Hola Nano! Quiero consultar por productos de detailing.", "• Lo necesito para: "])}">Consultar productos</a></div>`;
+}
 
 /* ===== TURNOS (lunes a viernes, 10 a 18) ===== */
 const selHora = document.getElementById("t-hora");
@@ -445,24 +620,36 @@ const inDia = document.getElementById("t-dia");
 const hoy = new Date(); hoy.setMinutes(hoy.getMinutes() - hoy.getTimezoneOffset());
 inDia.min = hoy.toISOString().slice(0,10);
 
+function estimarTurno() {
+  const caja = $id("t-estimado"), listo = selVeh.value && selServ.value;
+  caja.hidden = !listo;
+  if (listo) caja.textContent = `${textoPrecio(precioDesde(selServ.value, selVeh.value))}. El precio final se confirma viendo el vehículo.`;
+}
+selVeh.addEventListener("change", estimarTurno);
+selServ.addEventListener("change", estimarTurno);
+
 document.getElementById("form-turno").addEventListener("submit", e => {
   e.preventDefault();
   const v = id => document.getElementById(id).value.trim();
   const err = document.getElementById("t-error");
-  if (!v("t-servicio") || !v("t-nombre") || !v("t-tel") || !v("t-auto") || !v("t-dia")) {
-    err.textContent = "Completá servicio, nombre, teléfono, auto y día."; return;
+  if (!v("t-vehiculo") || !v("t-servicio") || !v("t-nombre") || !v("t-tel") || !v("t-auto") || !v("t-dia")) {
+    err.textContent = "Completá tipo de vehículo, servicio, nombre, teléfono, marca y modelo, y día."; return;
   }
   const dia = new Date(v("t-dia") + "T12:00");
   if (dia.getDay() === 0 || dia.getDay() === 6) { err.textContent = "Atendemos de lunes a viernes. Elegí otro día."; return; }
   err.textContent = "";
   const fecha = dia.toLocaleDateString("es-AR", {weekday:"long", day:"numeric", month:"long"});
-  const msg = `Hola Nano! Quiero reservar un turno:%0A` +
-    `• Servicio: ${v("t-servicio")}%0A• Día: ${fecha} a las ${v("t-hora")}%0A` +
-    `• Auto: ${v("t-auto")}${v("t-patente") ? " (" + v("t-patente").toUpperCase() + ")" : ""}%0A` +
-    `• Altura: ${v("t-altura")}%0A` +
-    `• Nombre: ${v("t-nombre")} · Tel: ${v("t-tel")}` +
-    (v("t-coment") ? `%0A• Comentario: ${v("t-coment")}` : "");
-  window.open(`https://wa.me/${WHATSAPP}?text=${msg.split("%0A").map(encodeURIComponent).join("%0A")}`, "_blank");
+  window.open(linkWa([
+    "Hola Nano! Quiero reservar un turno:",
+    `• Vehículo: ${v("t-auto")} (${nombreVehiculo(v("t-vehiculo"))})${v("t-patente") ? " - Patente " + v("t-patente").toUpperCase() : ""}`,
+    `• Altura: ${v("t-altura")}`,
+    `• Servicio: ${v("t-servicio")}`,
+    `• Precio estimado en la web: ${textoPrecio(precioDesde(v("t-servicio"), v("t-vehiculo")))}`,
+    `• Día: ${fecha} a las ${v("t-hora")}`,
+    `• Nombre: ${v("t-nombre")} · Tel: ${v("t-tel")}`,
+    ...(v("t-coment") ? [`• Comentario: ${v("t-coment")}`] : []),
+    `Ya sé que para confirmar el turno se pide una seña${SENA ? " de " + SENA : ""}.`
+  ]), "_blank");
 });
 
 /* ===== SEGUIMIENTO ===== */
