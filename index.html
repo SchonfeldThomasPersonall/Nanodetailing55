@@ -175,6 +175,28 @@ footer{background:#000;color:#888;text-align:center;padding:2rem 1rem 6rem;font-
 .producto .imagen img{width:100%;height:100%;object-fit:contain}
 .sin-productos{background:var(--gris-claro);border-left:5px solid var(--rojo);border-radius:var(--radio);padding:1.5rem;display:grid;gap:1rem;justify-items:start}
 
+/* ===== 11d. AGENDA Y FOTOS DEL AUTO ===== */
+.agenda{display:grid;gap:1rem;min-width:0}
+.agenda[hidden],.fila[hidden],form[hidden],.turno-listo[hidden]{display:none}
+.agenda fieldset{border:0;min-width:0}
+.agenda legend{font-weight:600;font-size:.9rem;margin-bottom:.35rem}
+.opciones{display:flex;gap:.5rem;overflow-x:auto;padding:3px 3px .6rem}
+.opciones.horas{flex-wrap:wrap}
+.opciones label{position:relative;flex:none;display:block;cursor:pointer;text-align:center;border:1.5px solid #ddd;border-radius:var(--radio);padding:.5rem .8rem;min-width:74px;transition:.2s}
+.opciones input{position:absolute;opacity:0;width:1px;height:1px;padding:0}
+.opciones b{display:block;font-family:var(--titulo);font-style:italic;font-weight:900;font-size:1.6rem;line-height:1}
+.opciones small{display:block;color:#666;font-weight:500;text-transform:capitalize}
+.opciones label:has(input:checked){background:var(--rojo);border-color:var(--rojo);color:#fff}
+.opciones label:has(input:checked) small{color:#fff}
+.opciones label:has(input:focus-visible){outline:3px solid var(--negro);outline-offset:1px}
+.turno-listo{background:var(--blanco);padding:1.5rem;border-radius:var(--radio);box-shadow:var(--sombra);border-left:5px solid var(--rojo);display:grid;gap:1rem;justify-items:start}
+.turno-listo h3{font-size:1.8rem}
+.listo-retirar{background:var(--rojo);border-radius:var(--radio);padding:.8rem 1rem;margin:1rem 0 0;font-weight:600}
+.fotos-auto{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.5rem}
+.fotos-auto button{border:0;padding:0;aspect-ratio:1;border-radius:var(--radio);overflow:hidden;cursor:pointer;background:#333}
+.fotos-auto img{width:100%;height:100%;object-fit:cover}
+.estado h3{margin-top:1.3rem}
+
 /* ===== 12. ESCRITORIO ===== */
 @media (min-width:700px){
   .grilla{grid-template-columns:repeat(2,1fr)}
@@ -302,7 +324,7 @@ footer{background:#000;color:#888;text-align:center;padding:2rem 1rem 6rem;font-
     <div>
       <span class="etiqueta">Turnos</span>
       <h2>Reservá tu turno</h2>
-      <p class="sub">Completá el formulario y se abre WhatsApp con tu pedido listo para enviar. Lucas te confirma el horario.</p>
+      <p class="sub">Elegí el día y el horario, y se abre WhatsApp con tu pedido listo para enviar. Lucas te confirma el turno.</p>
       <p class="aviso">Atendemos de lunes a viernes de 10 a 18 hs.</p>
       <p class="aviso texto-sena"></p>
     </div>
@@ -327,7 +349,13 @@ footer{background:#000;color:#888;text-align:center;padding:2rem 1rem 6rem;font-
           <option>Muy bajo (coilovers / suspensión neumática)</option>
         </select>
       </label>
-      <div class="fila">
+      <!-- Días y horarios libres (Supabase). Si no carga, aparece el selector común de abajo -->
+      <div class="agenda" id="t-agenda" hidden>
+        <p class="aviso" id="t-agenda-msg" role="status">Buscando horarios libres...</p>
+        <fieldset id="t-dias-caja" hidden><legend>Días con lugar</legend><div class="opciones" id="t-dias"></div></fieldset>
+        <fieldset id="t-horas-caja" hidden><legend>Horario de ingreso</legend><div class="opciones horas" id="t-horas"></div></fieldset>
+      </div>
+      <div class="fila" id="t-manual">
         <label>Día<input id="t-dia" type="date" required></label>
         <label>Horario de ingreso
           <select id="t-hora" required></select>
@@ -335,8 +363,14 @@ footer{background:#000;color:#888;text-align:center;padding:2rem 1rem 6rem;font-
       </div>
       <label>Comentarios (opcional)<textarea id="t-coment" rows="3" placeholder="Estado del auto, dudas, etc."></textarea></label>
       <p class="error" id="t-error"></p>
-      <button class="btn btn-rojo" type="submit">Enviar pedido por WhatsApp</button>
+      <button class="btn btn-rojo" type="submit" id="t-enviar">Enviar pedido por WhatsApp</button>
     </form>
+    <div class="turno-listo" id="t-listo" tabindex="-1" hidden>
+      <h3>Te guardamos el lugar</h3>
+      <p id="t-listo-txt"></p>
+      <p>Falta un paso: mandá el mensaje de WhatsApp para que Lucas te confirme. Si no se abrió solo, tocá el botón.</p>
+      <a class="btn btn-rojo" id="t-listo-wa" target="_blank" rel="noopener">Abrir WhatsApp</a>
+    </div>
   </div>
 </section>
 
@@ -619,6 +653,35 @@ for (let h = 10; h < 18; h++) selHora.insertAdjacentHTML("beforeend", `<option>$
 const inDia = document.getElementById("t-dia");
 const hoy = new Date(); hoy.setMinutes(hoy.getMinutes() - hoy.getTimezoneOffset());
 inDia.min = hoy.toISOString().slice(0,10);
+// Agenda: horarios libres de Supabase. Si falla, queda el selector común y el pedido va solo por WhatsApp.
+let libres = null;   // { "2026-12-29": [10, 11, ...] } o null si no hay agenda
+const fechaTxt = (f, op) => new Date(f + "T12:00").toLocaleDateString("es-AR", op);
+const elegido = nombre => (document.querySelector(`input[name="${nombre}"]:checked`) || {}).value || "";
+const conLimite = p => Promise.race([p, new Promise((_, mal) => setTimeout(() => mal(new Error("tardó demasiado")), 8000))]);
+async function cargarHorarios() {
+  if (!sb) return;
+  $id("t-agenda").hidden = false; $id("t-manual").hidden = true;
+  try {
+    const { data, error } = await conLimite(sb.rpc("horarios_libres"));
+    if (error) throw error;
+    libres = {};
+    data.forEach(x => (libres[x.fecha] ??= []).push(x.hora));
+    const dias = Object.keys(libres);
+    $id("t-agenda-msg").textContent = dias.length ? "" : "No quedan horarios libres en los próximos días. Escribinos por WhatsApp y vemos cómo ayudarte.";
+    $id("t-agenda-msg").hidden = !!dias.length;
+    $id("t-dias-caja").hidden = !dias.length;
+    $id("t-horas-caja").hidden = true;
+    $id("t-dias").innerHTML = dias.map(f => `<label><input type="radio" name="t-dia-libre" value="${f}"><small>${fechaTxt(f, {weekday:"short"})}</small><b>${fechaTxt(f, {day:"numeric"})}</b><small>${fechaTxt(f, {month:"short"})}</small></label>`).join("");
+  } catch (e) {
+    libres = null;
+    $id("t-agenda").hidden = true; $id("t-manual").hidden = false;
+  }
+}
+$id("t-dias").addEventListener("change", () => {
+  $id("t-horas-caja").hidden = false;
+  $id("t-horas").innerHTML = libres[elegido("t-dia-libre")].map(h => `<label><input type="radio" name="t-hora-libre" value="${h}"><b>${h}:00</b></label>`).join("");
+});
+cargarHorarios();
 
 function estimarTurno() {
   const caja = $id("t-estimado"), listo = selVeh.value && selServ.value;
@@ -628,28 +691,55 @@ function estimarTurno() {
 selVeh.addEventListener("change", estimarTurno);
 selServ.addEventListener("change", estimarTurno);
 
-document.getElementById("form-turno").addEventListener("submit", e => {
+document.getElementById("form-turno").addEventListener("submit", async e => {
   e.preventDefault();
   const v = id => document.getElementById(id).value.trim();
-  const err = document.getElementById("t-error");
-  if (!v("t-vehiculo") || !v("t-servicio") || !v("t-nombre") || !v("t-tel") || !v("t-auto") || !v("t-dia")) {
-    err.textContent = "Completá tipo de vehículo, servicio, nombre, teléfono, marca y modelo, y día."; return;
+  const err = document.getElementById("t-error"), btn = $id("t-enviar");
+  if (sb && !libres && $id("t-manual").hidden) { err.textContent = "Esperá un segundo, estamos buscando los horarios libres."; return; }
+  const conAgenda = !!libres;
+  const fechaISO = conAgenda ? elegido("t-dia-libre") : v("t-dia");
+  const hora = conAgenda ? elegido("t-hora-libre") : parseInt(v("t-hora"));
+  if (!v("t-vehiculo") || !v("t-servicio") || !v("t-nombre") || !v("t-tel") || !v("t-auto") || !fechaISO || !hora) {
+    err.textContent = "Completá tipo de vehículo, servicio, nombre, teléfono, marca y modelo, día y horario."; return;
   }
-  const dia = new Date(v("t-dia") + "T12:00");
-  if (dia.getDay() === 0 || dia.getDay() === 6) { err.textContent = "Atendemos de lunes a viernes. Elegí otro día."; return; }
+  const digitos = v("t-tel").replace(/\D/g, "").length;
+  if (digitos < 8 || digitos > 15) { err.textContent = "Revisá el teléfono: tiene que incluir la característica, ej: 351 1234567."; return; }
+  const dia = new Date(fechaISO + "T12:00");
+  if (!conAgenda && (dia.getDay() === 0 || dia.getDay() === 6)) { err.textContent = "Atendemos de lunes a viernes. Elegí otro día."; return; }
   err.textContent = "";
-  const fecha = dia.toLocaleDateString("es-AR", {weekday:"long", day:"numeric", month:"long"});
-  window.open(linkWa([
+  const fecha = dia.toLocaleDateString("es-AR", {weekday:"long", day:"numeric", month:"long"}).replace(",", "");
+  const link = linkWa([
     "Hola Nano! Quiero reservar un turno:",
     `• Vehículo: ${v("t-auto")} (${nombreVehiculo(v("t-vehiculo"))})${v("t-patente") ? " - Patente " + v("t-patente").toUpperCase() : ""}`,
     `• Altura: ${v("t-altura")}`,
     `• Servicio: ${v("t-servicio")}`,
     `• Precio estimado en la web: ${textoPrecio(precioDesde(v("t-servicio"), v("t-vehiculo")))}`,
-    `• Día: ${fecha} a las ${v("t-hora")}`,
+    `• Día: ${fecha} a las ${hora}:00`,
     `• Nombre: ${v("t-nombre")} · Tel: ${v("t-tel")}`,
     ...(v("t-coment") ? [`• Comentario: ${v("t-coment")}`] : []),
     `Ya sé que para confirmar el turno se pide una seña${SENA ? " de " + SENA : ""}.`
-  ]), "_blank");
+  ]);
+  if (!conAgenda) { window.open(link, "_blank"); return; }
+
+  btn.disabled = true; err.textContent = "Guardando tu lugar...";
+  let res = "error";
+  try {
+    const { data, error } = await conLimite(sb.rpc("pedir_turno", {
+      p_fecha: fechaISO, p_hora: +hora, p_cliente: v("t-nombre"), p_telefono: v("t-tel"), p_vehiculo: nombreVehiculo(v("t-vehiculo")),
+      p_auto: v("t-auto"), p_servicio: v("t-servicio"), p_patente: v("t-patente"), p_altura: v("t-altura"), p_comentario: v("t-coment")
+    }));
+    if (!error) res = data;
+  } catch (_) {}
+  btn.disabled = false; err.textContent = "";
+  if (res === "ocupado") { await cargarHorarios(); err.textContent = "Ese horario se acaba de ocupar. Elegí otro."; return; }
+  if (res === "limite") { err.textContent = "Ya tenés dos pedidos esperando confirmación. Escribinos por WhatsApp para sumar otro."; return; }
+  if (res === "datos") { err.textContent = "Revisá los datos: falta algo o el teléfono está incompleto."; return; }
+  // Si no se pudo guardar en la agenda, el pedido igual sale por WhatsApp
+  $id("t-listo").querySelector("h3").textContent = res === "ok" ? "Te guardamos el lugar" : "Tu pedido está listo";
+  $id("t-listo-txt").textContent = `${v("t-servicio")} para tu ${v("t-auto")}, el ${fecha} a las ${hora}:00.`;
+  $id("t-listo-wa").href = link;
+  $id("form-turno").hidden = true; $id("t-listo").hidden = false; $id("t-listo").focus();
+  window.open(link, "_blank");
 });
 
 /* ===== SEGUIMIENTO ===== */
@@ -663,12 +753,14 @@ document.getElementById("form-seg").addEventListener("submit", async e => {
   const err = document.getElementById("s-error");
   const btn = e.target.querySelector("button");
   caja.classList.remove("visible");
-  let a = null;
+  let a = null, fotos = [];
   if (CONFIGURADO && !sb) { err.textContent = "No pudimos consultar ahora. Probá de nuevo en un rato."; return; }
   if (sb) {
     btn.disabled = true; err.textContent = "Buscando...";
-    const { data, error } = await sb.rpc("consultar_auto", { p_patente: pat, p_codigo: cod });
+    const datos = { p_patente: pat, p_codigo: cod };
+    const [{ data, error }, f] = await Promise.all([sb.rpc("consultar_auto", datos), sb.rpc("fotos_auto", datos)]);
     btn.disabled = false;
+    fotos = f.data || [];
     if (error) { err.textContent = "No pudimos consultar ahora. Probá de nuevo en un rato."; return; }
     a = data && data[0];
   } else {
@@ -679,10 +771,20 @@ document.getElementById("form-seg").addEventListener("submit", async e => {
   err.textContent = "";
   const fecha = a.actualizado ? new Date(a.actualizado).toLocaleString("es-AR", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}) : "";
   caja.innerHTML = `<strong>${esc(a.auto)} · ${esc(pat)}</strong><br><small style="color:#aaa">${esc(a.servicio)} · ${esc(a.cliente)}</small>
+    ${a.etapa === ETAPAS.length - 1 ? `<p class="listo-retirar">Tu auto está listo. Podés retirarlo de lunes a viernes de 10 a 18 hs.</p>` : ""}
     <ul class="linea">${ETAPAS.map((et,i) => `<li class="${i < a.etapa ? "hecho" : i === a.etapa ? "actual" : ""}">${et}</li>`).join("")}</ul>
     ${a.nota ? `<p style="margin-top:1rem;border-left:3px solid var(--rojo);padding-left:.7rem">${esc(a.nota)}</p>` : ""}
-    ${fecha ? `<p style="margin-top:.5rem;color:#777;font-size:.85rem">Actualizado: ${fecha}</p>` : ""}`;
+    ${fecha ? `<p style="margin-top:.5rem;color:#777;font-size:.85rem">Actualizado: ${fecha}</p>` : ""}
+    ${[["antes", "Antes"], ["despues", "Después"]].map(([tipo, titulo]) => {
+      const lista = fotos.filter(x => x.tipo === tipo).map(x => sb.storage.from("fotos").getPublicUrl(x.ruta).data.publicUrl);
+      return lista.length ? `<h3>${titulo}</h3><div class="fotos-auto">${lista.map((u, i) => `<button type="button" data-foto="${esc(u)}" aria-label="Ver foto ${i + 1}, ${titulo.toLowerCase()}"><img src="${esc(u)}" alt="${titulo}" loading="lazy"></button>`).join("")}</div>` : "";
+    }).join("")}`;
   caja.classList.add("visible");
+});
+document.getElementById("estado").addEventListener("click", e => {
+  const b = e.target.closest("[data-foto]"); if (!b) return;
+  vc.innerHTML = `<img src="${esc(b.dataset.foto)}" alt="Foto de tu auto">`;
+  visor.classList.add("abierto");
 });
 
 /* ===== GALERÍA + FILTROS + VISOR ===== */

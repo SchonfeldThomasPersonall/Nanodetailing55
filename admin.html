@@ -43,6 +43,35 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--rojo)}
 .etapas button{font:inherit;font-size:.85rem;padding:.4rem .7rem;border-radius:4px;border:1.5px solid var(--borde);background:#111;color:#bbb;cursor:pointer}
 .etapas button.activa{background:var(--rojo);border-color:var(--rojo);color:#fff;font-weight:600}
 .acciones{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+/* Etapa 2: pestañas, agenda, fotos y avisos */
+input[type=date]{color-scheme:dark}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin-bottom:1.5rem}
+.tabs button{font-family:var(--titulo);font-style:italic;font-weight:800;text-transform:uppercase;font-size:1.05rem;padding:.7rem .2rem;border:0;border-bottom:3px solid var(--borde);background:var(--gris);color:#bbb;cursor:pointer}
+.tabs button.activa{border-color:var(--rojo);color:#fff}
+.tabs b{background:var(--rojo);color:#fff;border-radius:3px;padding:0 .35rem;font-size:.9rem}
+.tabs b:empty{display:none}
+h3{font-family:var(--titulo);font-style:italic;font-weight:800;text-transform:uppercase;font-size:1.3rem;margin:1.4rem 0 .6rem}
+h3 small{color:#999;font-weight:700;margin-left:.4rem}
+.turno{border-left:4px solid #555}
+.turno.pendiente{border-left-color:var(--rojo)}
+.turno.confirmado{border-left-color:#1fa855}
+.hora{font-family:var(--titulo);font-style:italic;font-weight:900;font-size:1.6rem;line-height:1.1}
+.tag{font-size:.8rem;font-weight:600;padding:.15rem .5rem;border-radius:3px;background:#2a2a2e;color:#ddd;align-self:flex-start}
+.tag.ok{background:#14532d}
+summary{cursor:pointer;font-weight:600}
+details>*:not(summary){margin-top:.8rem}
+.fotos{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.8rem}
+.fotos p{font-weight:600;font-size:.9rem;margin-bottom:.3rem}
+.minis{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem}
+.mini{position:relative;width:72px;height:72px}
+.mini img{width:100%;height:100%;object-fit:cover;border-radius:4px;display:block}
+.mini button{position:absolute;top:0;right:0;width:26px;height:26px;border:0;border-radius:0 4px 0 4px;background:#000c;color:#fff;font-size:1rem;cursor:pointer}
+.subir{display:inline-block;cursor:pointer;font-size:.85rem;padding:.4rem .7rem;border:1.5px dashed #555;border-radius:4px}
+.subir input{position:absolute;opacity:0;width:1px;height:1px;padding:0}
+.subir:focus-within{border-color:var(--rojo)}
+.dias{display:flex;flex-wrap:wrap;gap:.4rem .9rem}
+.dias label{display:flex;align-items:center;gap:.35rem}
+.dias input{width:auto}
 </style>
 </head>
 <body>
@@ -66,6 +95,71 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--rojo)}
 
   <!-- PANEL -->
   <section id="v-panel" class="oculto">
+    <nav class="tabs" id="tabs">
+      <button data-tab="agenda" class="activa">Agenda <b id="c-agenda"></b></button>
+      <button data-tab="autos">Autos</button>
+      <button data-tab="avisos">Avisos <b id="c-avisos"></b></button>
+      <button data-tab="ajustes">Ajustes</button>
+    </nav>
+    <p class="msg" id="p-msg"></p>
+
+    <!-- AGENDA -->
+    <div data-vista="agenda">
+      <details class="caja" id="d-turno">
+        <summary>Agregar un turno a mano (WhatsApp, Instagram o teléfono)</summary>
+        <form id="f-turno" class="grid">
+          <div class="grid g2">
+            <label>Día<input type="date" id="a-fecha" required></label>
+            <label>Horario<select id="a-hora" required></select></label>
+            <label>Cliente<input id="a-cliente" required></label>
+            <label>WhatsApp del cliente<input id="a-tel" type="tel" placeholder="351 1234567 (sin 0 ni 15)"></label>
+            <label>Auto (marca y modelo)<input id="a-auto" required></label>
+            <label>Patente (opcional)<input id="a-patente" style="text-transform:uppercase"></label>
+          </div>
+          <label>Servicio<select id="a-servicio" required></select></label>
+          <button class="btn">Guardar turno confirmado</button>
+        </form>
+        <p class="msg" id="a-msg"></p>
+      </details>
+      <div id="ag-lista"></div>
+    </div>
+
+    <!-- AVISOS -->
+    <div data-vista="avisos" class="oculto" id="av-lista"></div>
+
+    <!-- AJUSTES -->
+    <div data-vista="ajustes" class="oculto">
+      <form class="caja grid" id="f-ajustes">
+        <h2>Agenda</h2>
+        <div class="grid g2">
+          <label>Autos que ingresan por día<input type="number" name="autos_por_dia" min="0" max="50" required></label>
+          <label>Autos por horario<input type="number" name="autos_por_hora" min="1" max="20" required></label>
+          <label>Primer horario de ingreso<input type="number" name="primera_hora" min="0" max="23" required></label>
+          <label>Último horario de ingreso<input type="number" name="ultima_hora" min="0" max="23" required></label>
+          <label>Días de anticipación (1 = desde mañana)<input type="number" name="dias_anticipacion" min="0" max="30" required></label>
+          <label>Mostrar los próximos (días)<input type="number" name="dias_a_mostrar" min="1" max="120" required></label>
+          <label>Guardar un pedido sin confirmar (horas)<input type="number" name="horas_pendiente" min="1" max="720" required></label>
+          <label>Avisar mantenimiento a los (meses, 0 = no)<input type="number" name="meses_mantenimiento" min="0" max="36" required></label>
+        </div>
+        <div><p style="font-weight:600;font-size:.9rem;margin-bottom:.3rem">Días que se reciben autos</p><div class="dias" id="j-dias"></div></div>
+        <button class="btn">Guardar ajustes</button>
+        <p class="msg" id="j-msg"></p>
+      </form>
+      <form class="caja grid" id="f-bloqueo">
+        <h2>Feriados y vacaciones</h2>
+        <div class="grid g2">
+          <label>Desde<input type="date" id="b-desde" required></label>
+          <label>Hasta (opcional)<input type="date" id="b-hasta"></label>
+        </div>
+        <label>Motivo (opcional, solo lo ves vos)<input id="b-motivo"></label>
+        <button class="btn">Bloquear días</button>
+        <p class="msg" id="b-msg"></p>
+        <div id="b-lista"></div>
+      </form>
+    </div>
+
+    <!-- AUTOS -->
+    <div data-vista="autos" class="oculto">
     <div class="caja">
       <h2>Nuevo auto</h2>
       <form id="f-nuevo" class="grid">
@@ -87,6 +181,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--rojo)}
       <label style="display:flex;align-items:center;gap:.4rem;font-weight:500"><input type="checkbox" id="ver-entregados" style="width:auto"> Ver entregados</label>
     </div>
     <div id="lista"></div>
+    </div>
   </section>
 </main>
 
@@ -95,7 +190,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--rojo)}
 /* ===== CONFIGURACIÓN: los mismos datos que en index.html ===== */
 const SUPABASE_URL = "https://xpzzbktgaigmgdexvojs.supabase.co";   // ej: "https://abcdefgh.supabase.co"
 const SUPABASE_KEY = "sb_publishable_lMCLqIGQf--aJJuGkA0xJQ_I31v6RDx";   // publishable / anon key (NUNCA la secret key)
-const URL_WEB = "";        // dirección de la web publicada, ej: "https://nanodetailing.netlify.app"
+// Dirección de la web para los mensajes. Se arma sola si admin.html está publicado junto a index.html.
+const URL_WEB = location.protocol === "file:" ? "" : new URL(".", location.href).href.replace(/\/$/, "");
+const SENA = "";           // el mismo texto que en index.html, ej: "$10.000" o "30%"
 
 const SERVICIOS = ["Tratamiento de protección","Abrillantado","Lavado detallado","Limpieza de interiores","Microbollos","Polarizado","PPF","Ploteo","Pulido de ópticas","Pulido de cristales","Restauración de llantas","Lavado de motor","Preparación para venta","Otro"];
 const ETAPAS = ["Recibido","Lavado y descontaminado","En proceso","Control de calidad","Listo para retirar"];
@@ -111,7 +208,7 @@ function normTel(t){
   if (d.startsWith("549")) return d;
   if (d.startsWith("54")) d = d.slice(2);
   if (d.startsWith("0")) d = d.slice(1);
-  d = d.replace(/^(\d{2,4})15(\d{6,8})$/, "$1$2");
+  if (d.length === 12) d = d.replace(/^(\d{2,4})15(\d{6,8})$/, "$1$2");   // solo si sobra el 15
   return "549" + d;
 }
 function linkWA(a, texto){
@@ -119,13 +216,15 @@ function linkWA(a, texto){
   return tel ? `https://wa.me/${tel}?text=${encodeURIComponent(texto)}` : "";
 }
 const textoCodigo = a => `Hola ${a.cliente.split(" ")[0]}! Recibimos tu ${a.auto} en Nano Detailing. Podés seguir el trabajo en ${URL_WEB || "nuestra web"}${URL_WEB ? "/#seguimiento" : ""} con la patente ${a.patente} y el código ${a.codigo}.`;
-const textoEstado = a => `Hola ${a.cliente.split(" ")[0]}! Tu ${a.auto} (${a.patente}) está en: ${ETAPAS[a.etapa]}.${a.nota ? " " + a.nota : ""}${a.etapa === 4 ? " Ya podés pasar a retirarlo de lunes a viernes de 10 a 18 hs." : ""}`;
+const textoEstado = a => a.etapa === 4
+  ? `Hola ${a.cliente.split(" ")[0]}! Tu ${a.auto} (${a.patente}) está listo. Podés pasar a retirarlo de lunes a viernes de 10 a 18 hs.${a.nota ? " " + a.nota : ""}${a.fotos.length && URL_WEB ? ` Mirá las fotos en ${URL_WEB}/#seguimiento con la patente y el código ${a.codigo}.` : ""}`
+  : `Hola ${a.cliente.split(" ")[0]}! Tu ${a.auto} (${a.patente}) está en: ${ETAPAS[a.etapa]}.${a.nota ? " " + a.nota : ""}`;
 
 if (!SUPABASE_URL || !SUPABASE_KEY) {
   $("l-msg").textContent = "Falta configurar SUPABASE_URL y SUPABASE_KEY al principio del JavaScript de admin.html.";
 }
 const sb = (SUPABASE_URL && SUPABASE_KEY) ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
-$("n-servicio").innerHTML = SERVICIOS.map(s => `<option>${s}</option>`).join("");
+$("n-servicio").innerHTML = $("a-servicio").innerHTML = SERVICIOS.map(s => `<option>${s}</option>`).join("");
 
 /* ===== SESIÓN ===== */
 async function mostrar(){
@@ -133,7 +232,7 @@ async function mostrar(){
   $("v-login").classList.toggle("oculto", !!session);
   $("v-panel").classList.toggle("oculto", !session);
   $("salir").classList.toggle("oculto", !session);
-  if (session) cargar();
+  if (session) cargarTodo();
 }
 $("f-login").addEventListener("submit", async e => {
   e.preventDefault();
@@ -148,12 +247,14 @@ $("salir").onclick = async () => { await sb.auth.signOut(); mostrar(); };
 /* ===== LISTA ===== */
 let autos = [];
 async function cargar(){
-  let q = sb.from("autos").select("*").order("creado", { ascending:false });
+  let q = sb.from("autos").select("*, fotos(*)").order("creado", { ascending:false });
   if (!$("ver-entregados").checked) q = q.eq("activo", true);
   const { data, error } = await q;
   if (error) { $("lista").innerHTML = `<p class="msg">Error al cargar: ${esc(error.message)}</p>`; return; }
   autos = data;
   if (!autos.length) { $("lista").innerHTML = `<p class="muted">No hay autos cargados${$("ver-entregados").checked ? "" : " en el taller"}.</p>`; return; }
+  const borradores = [...document.querySelectorAll("#lista [data-nota]")].filter(t => t.value !== t.defaultValue)
+    .map(t => [t.closest("[data-id]").dataset.id, t.value]);
   $("lista").innerHTML = autos.map(a => `
     <article class="caja auto ${a.activo ? "" : "entregado"}" data-id="${a.id}">
       <div class="auto-top">
@@ -163,14 +264,17 @@ async function cargar(){
       </div>
       <div class="etapas">${ETAPAS.map((et,i) => `<button data-etapa="${i}" class="${i === a.etapa ? "activa" : ""}">${i+1}. ${et}</button>`).join("")}</div>
       <label>Nota para el cliente<textarea rows="2" data-nota>${esc(a.nota)}</textarea></label>
+      <div class="fotos">${htmlFotos(a, "antes", "Antes")}${htmlFotos(a, "despues", "Después")}</div>
       <div class="acciones">
         <button class="btn sec" data-accion="nota">Guardar nota</button>
-        ${a.telefono ? `<a class="btn wa" target="_blank" rel="noopener" href="${linkWA(a, textoEstado(a))}">Avisar estado</a>
+        ${a.telefono ? `<a class="btn wa" target="_blank" rel="noopener" href="${linkWA(a, textoEstado(a))}" data-accion="${a.etapa === 4 ? "avisar-listo" : ""}">${a.etapa === 4 ? "Avisar que está listo" : "Avisar estado"}</a>
                         <a class="btn wa" target="_blank" rel="noopener" href="${linkWA(a, textoCodigo(a))}">Mandar código</a>` : ""}
         ${a.activo ? `<button class="btn sec" data-accion="entregar">Entregado</button>` : `<button class="btn sec" data-accion="reabrir">Volver al taller</button>`}
       </div>
+      ${a.activo ? "" : `<label style="margin-top:.8rem">Avisarle por el mantenimiento el día (vacío = no avisar)<input type="date" data-mant value="${a.mantenimiento || ""}"></label>`}
       <p class="msg"></p>
     </article>`).join("");
+  borradores.forEach(([id, texto]) => { const t = document.querySelector(`#lista [data-id="${id}"] [data-nota]`); if (t) t.value = texto; });
 }
 $("ver-entregados").onchange = cargar;
 
@@ -184,11 +288,65 @@ async function actualizar(id, cambios, msgEl){
 $("lista").addEventListener("click", async e => {
   const card = e.target.closest("[data-id]"); if (!card) return;
   const id = card.dataset.id, msg = card.querySelector(".msg");
-  if (e.target.dataset.etapa !== undefined) await actualizar(id, { etapa: +e.target.dataset.etapa }, msg);
+  if (e.target.dataset.etapa !== undefined) await actualizar(id, { etapa: +e.target.dataset.etapa, avisado_listo: null }, msg);
+  else if (e.target.dataset.accion === "avisar-listo") await actualizar(id, { avisado_listo: new Date().toISOString() }, msg);
+  else if (e.target.dataset.borrarFoto) await borrarFoto(e.target.dataset.borrarFoto, msg);
   else if (e.target.dataset.accion === "nota") await actualizar(id, { nota: card.querySelector("[data-nota]").value.trim() || null }, msg);
-  else if (e.target.dataset.accion === "entregar") await actualizar(id, { activo:false }, msg);
-  else if (e.target.dataset.accion === "reabrir") await actualizar(id, { activo:true }, msg);
+  else if (e.target.dataset.accion === "entregar") await actualizar(id, { activo:false, entregado: new Date().toISOString(), mantenimiento: fechaMantenimiento(), mantenimiento_avisado: null }, msg);
+  else if (e.target.dataset.accion === "reabrir") await actualizar(id, { activo:true, entregado: null, mantenimiento: null, mantenimiento_avisado: null }, msg);
+  cargarAvisos();
 });
+$("lista").addEventListener("change", async e => {
+  const card = e.target.closest("[data-id]"); if (!card) return;
+  const id = card.dataset.id, msg = card.querySelector(".msg");
+  if (e.target.dataset.subir) await subirFotos(id, e.target.dataset.subir, [...e.target.files], msg);
+  else if (e.target.dataset.mant !== undefined) { await actualizar(id, { mantenimiento: e.target.value || null, mantenimiento_avisado: null }, msg); cargarAvisos(); }
+});
+
+/* ===== FOTOS ANTES Y DESPUÉS ===== */
+const urlFoto = ruta => sb.storage.from("fotos").getPublicUrl(ruta).data.publicUrl;
+function htmlFotos(a, tipo, titulo){
+  const lista = a.fotos.filter(f => f.tipo === tipo).sort((x, y) => x.creado < y.creado ? -1 : 1);
+  return `<div><p>${titulo}</p><div class="minis">${lista.map(f => `<div class="mini"><a href="${urlFoto(f.ruta)}" target="_blank" rel="noopener"><img src="${urlFoto(f.ruta)}" alt="${titulo}" loading="lazy"></a><button type="button" data-borrar-foto="${f.id}" aria-label="Borrar foto">×</button></div>`).join("")}</div>
+    <label class="subir">Agregar fotos<input type="file" accept="image/*" multiple data-subir="${tipo}"></label></div>`;
+}
+// Achica la foto a 1600 px antes de subirla: pesa poco y no lleva la ubicación del celular
+async function achicar(archivo){
+  const url = URL.createObjectURL(archivo);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise((ok, mal) => c.toBlob(b => b ? ok(b) : mal(new Error("formato no soportado")), "image/jpeg", .82));
+  } finally { URL.revokeObjectURL(url); }
+}
+async function subirFotos(id, tipo, archivos, msg){
+  const fallas = [];
+  for (let i = 0; i < archivos.length; i++) {
+    msg.className = "msg ok"; msg.textContent = `Subiendo foto ${i + 1} de ${archivos.length}...`;
+    try {
+      const blob = await achicar(archivos[i]);
+      const ruta = `${id}/${crypto.randomUUID()}.jpg`;
+      const subida = await sb.storage.from("fotos").upload(ruta, blob, { contentType: "image/jpeg" });
+      if (subida.error) throw subida.error;
+      const { error } = await sb.from("fotos").insert({ auto_id: id, tipo, ruta });
+      if (error) { await sb.storage.from("fotos").remove([ruta]); throw error; }
+    } catch (err) { fallas.push(`${archivos[i].name}: ${err.message || "no se pudo leer"}`); }
+  }
+  await cargar();
+  if (fallas.length) avisar("No se subieron: " + fallas.join(" · "));
+}
+async function borrarFoto(idFoto, msg){
+  if (!confirm("¿Borrar esta foto?")) return;
+  const f = autos.flatMap(a => a.fotos).find(x => x.id === idFoto);
+  const archivo = await sb.storage.from("fotos").remove([f.ruta]);
+  if (archivo.error) { msg.className = "msg"; msg.textContent = "Error: " + archivo.error.message; return; }
+  const { error } = await sb.from("fotos").delete().eq("id", idFoto);
+  if (error) { msg.className = "msg"; msg.textContent = "Error: " + error.message; return; }
+  await cargar();
+}
 
 /* ===== NUEVO AUTO ===== */
 $("f-nuevo").addEventListener("submit", async e => {
@@ -208,7 +366,242 @@ $("f-nuevo").addEventListener("submit", async e => {
   m.innerHTML = `Guardado. Código para el cliente: <span class="codigo">${a.codigo}</span>` +
     (a.telefono ? ` <a class="btn wa" style="margin-left:.5rem" target="_blank" rel="noopener" href="${linkWA(a, textoCodigo(a))}">Mandar por WhatsApp</a>` : "");
   e.target.reset();
-  cargar();
+  // Solo si es el mismo cliente o auto que venía del turno
+  const suTurno = turnos.find(t => t.id === turnoQueIngresa && (t.cliente === a.cliente || t.auto === a.auto || t.telefono === a.telefono));
+  if (suTurno) await sb.from("turnos").update({ estado:"ingresado" }).eq("id", suTurno.id);
+  turnoQueIngresa = null;
+  cargarTodo();
+});
+
+/* ===== PESTAÑAS Y FECHAS ===== */
+let cfg = null, turnos = [], bloqueados = [], turnoQueIngresa = null;
+const DIAS = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
+const avisar = (texto, ok) => { $("p-msg").className = "msg" + (ok ? " ok" : ""); $("p-msg").textContent = texto; };
+const hoyCba = () => new Date().toLocaleDateString("en-CA", { timeZone:"America/Argentina/Cordoba" });   // AAAA-MM-DD
+const aFecha = f => new Date(f + "T12:00:00Z");
+const sumarDias = (f, n) => { const d = aFecha(f); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const fechaLarga = f => aFecha(f).toLocaleDateString("es-AR", { weekday:"long", day:"numeric", month:"long", timeZone:"UTC" }).replace(",", "");
+const diaSemana = f => aFecha(f).getUTCDay() || 7;   // 1 = lunes ... 7 = domingo
+const seTrabaja = f => cfg.dias_semana.includes(diaSemana(f)) && !bloqueados.some(b => b.fecha === f);
+const nombre1 = x => x.cliente.trim().split(" ")[0];
+function fechaMantenimiento(){
+  if (!cfg || !cfg.meses_mantenimiento) return null;
+  const d = aFecha(hoyCba()), dia = d.getUTCDate();
+  d.setUTCMonth(d.getUTCMonth() + cfg.meses_mantenimiento);
+  if (d.getUTCDate() !== dia) d.setUTCDate(0);   // 31 de agosto + 6 meses = último día de febrero
+  return d.toISOString().slice(0, 10);
+}
+function verTab(tab){
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("activa", b.dataset.tab === tab));
+  document.querySelectorAll("[data-vista]").forEach(v => v.classList.toggle("oculto", v.dataset.vista !== tab));
+}
+$("tabs").addEventListener("click", e => {
+  const b = e.target.closest("[data-tab]"); if (!b) return;
+  avisar(""); verTab(b.dataset.tab);
+  if (b.dataset.tab !== "ajustes") cargarTodo();
+});
+async function cargarTodo(){
+  const [c, b] = await Promise.all([
+    sb.from("agenda_config").select("*").maybeSingle(),
+    sb.from("dias_bloqueados").select("*").gte("fecha", hoyCba()).order("fecha")
+  ]);
+  if (c.error || b.error || !c.data) {
+    avisar("No se pudo cargar la agenda. " + (c.error || b.error || { message:"Revisá que hayas corrido agenda.sql y que tu email esté en la tabla admins." }).message);
+    return cargar();
+  }
+  const primera = !cfg;
+  cfg = c.data; bloqueados = b.data;
+  if (primera) pintarAjustes();
+  pintarBloqueados();
+  await Promise.all([cargar(), cargarAgenda()]);
+  cargarAvisos();
+}
+
+/* ===== AGENDA ===== */
+const cuando = t => `${fechaLarga(t.fecha)} a las ${t.hora}:00`;
+const textoSena = t => `Hola ${nombre1(t)}! Recibimos tu pedido de turno en Nano Detailing: ${t.servicio} para tu ${t.auto}, el ${cuando(t)}. Para confirmarlo se pide una seña${SENA ? " de " + SENA : ""}. ¿Te paso los datos?`;
+const textoConfirmado = t => `Hola ${nombre1(t)}! Tu turno en Nano Detailing está confirmado: ${t.servicio} para tu ${t.auto}, el ${cuando(t)}. Te esperamos en Justo José de Urquiza 2869.`;
+const textoCancelado = t => `Hola ${nombre1(t)}! No vamos a poder tomar tu turno del ${cuando(t)} en Nano Detailing. ¿Buscamos otro día?`;
+const textoRecordatorio = t => `Hola ${nombre1(t)}! Te recordamos tu turno en Nano Detailing: ${t.fecha === sumarDias(hoyCba(), 1) ? "mañana, " : ""}${cuando(t)}, ${t.servicio} para tu ${t.auto}. Te esperamos en Justo José de Urquiza 2869. Si no podés venir, avisanos por acá.`;
+const vencido = t => t.estado === "pendiente" && t.vence && new Date(t.vence) < new Date();
+const ocupaLugar = t => t.estado !== "cancelado" && !vencido(t);
+const horas = () => Array.from({ length: Math.max(0, cfg.ultima_hora - cfg.primera_hora + 1) }, (_, i) => cfg.primera_hora + i);
+const opcionesHora = sel => [...new Set([...horas(), ...(sel == null ? [] : [sel])])].sort((a, b) => a - b).map(h => `<option value="${h}" ${h === sel ? "selected" : ""}>${h}:00</option>`).join("");
+const botonWA = (x, texto, accion, rotulo) => normTel(x.telefono)
+  ? `<a class="btn wa" target="_blank" rel="noopener" data-accion="${accion}" href="${linkWA(x, texto)}">${rotulo}</a>` : "";
+
+async function cargarAgenda(){
+  const { data, error } = await sb.from("turnos").select("*").gte("fecha", hoyCba()).neq("estado", "cancelado").order("fecha").order("hora");
+  if (error) return avisar("Error al cargar la agenda: " + error.message);
+  turnos = data;
+  $("a-hora").innerHTML = opcionesHora(+$("a-hora").value || null);
+  $("a-fecha").min = hoyCba();
+  const pend = turnos.filter(t => t.estado === "pendiente"), conf = turnos.filter(t => t.estado === "confirmado");
+  $("c-agenda").textContent = pend.length || "";
+  const porDia = conf.reduce((m, t) => ((m[t.fecha] ??= []).push(t), m), {});
+  $("ag-lista").innerHTML =
+    `<h3>Por confirmar</h3>${pend.map(t => htmlTurno(t, true)).join("") || '<p class="muted">No hay pedidos nuevos.</p>'}` +
+    `<h3>Próximos turnos</h3>${conf.length ? "" : '<p class="muted">No hay turnos confirmados.</p>'}` +
+    Object.entries(porDia).map(([f, ts]) => `<h3>${fechaLarga(f)}<small>${ocupados(f)} de ${cfg.autos_por_dia} lugares ocupados</small></h3>${ts.map(t => htmlTurno(t, false)).join("")}`).join("");
+}
+const ocupados = f => turnos.filter(t => t.fecha === f && ocupaLugar(t)).length;
+function htmlTurno(t, conDia){
+  const nota = [t.vehiculo, t.patente && "Patente " + t.patente, t.altura && t.altura !== "Original" && t.altura].filter(Boolean).map(esc).join(" · ");
+  return `<article class="caja turno ${t.estado}" data-turno="${t.id}">
+    <div class="auto-top"><div>
+      <div class="hora">${conDia ? fechaLarga(t.fecha) + " · " : ""}${t.hora}:00</div>
+      <div>${esc(t.servicio)} · ${esc(t.auto)}</div>
+      <div class="muted">${esc(t.cliente)}${t.telefono ? " · " + esc(t.telefono) : ""}${nota ? "<br>" + nota : ""}</div>
+      ${t.comentario ? `<div class="muted">“${esc(t.comentario)}”</div>` : ""}
+    </div>${vencido(t) ? '<span class="tag">Venció: el lugar se liberó</span>' : t.estado === "pendiente" ? `<span class="tag">${ocupados(t.fecha)} de ${cfg.autos_por_dia} lugares ese día</span>` : ""}</div>
+    <div class="acciones">
+      ${t.estado === "pendiente"
+        ? botonWA(t, textoSena(t), "", "Pedir seña") + (botonWA(t, textoConfirmado(t), "confirmar", "Confirmar y avisar") || '<button class="btn" data-accion="confirmar">Confirmar</button>')
+        : '<button class="btn" data-accion="ingresar">Llegó el auto</button>'}
+      ${botonWA(t, textoCancelado(t), "cancelar", "Cancelar y avisar").replace("btn wa", "btn sec")}
+      <button class="btn sec" data-accion="cancelar">${t.telefono ? "Cancelar sin avisar" : "Cancelar"}</button>
+    </div>
+    <details style="margin-top:.8rem"><summary>Cambiar día u horario</summary>
+      <div class="grid g2"><label>Día<input type="date" data-fecha value="${t.fecha}" min="${hoyCba()}"></label><label>Horario<select data-hora>${opcionesHora(t.hora)}</select></label></div>
+      <button class="btn sec" data-accion="mover">Guardar cambio</button>
+    </details></article>`;
+}
+// Avisa si el lugar ya está tomado o no se trabaja; Lucas decide igual
+function choque(fecha, hora, idPropio){
+  const otros = turnos.filter(t => t.id !== idPropio && t.fecha === fecha && ocupaLugar(t));
+  if (!seTrabaja(fecha)) return "Ese día figura como no laborable.";
+  if (otros.length >= cfg.autos_por_dia) return `Ese día ya tiene ${otros.length} de ${cfg.autos_por_dia} lugares ocupados.`;
+  if (otros.filter(t => t.hora === hora).length >= cfg.autos_por_hora) return "Ese horario ya está ocupado.";
+  return "";
+}
+async function guardarTurno(id, cambios){
+  const { error } = await sb.from("turnos").update(cambios).eq("id", id);
+  avisar(error ? "Error: " + error.message : "");
+  await cargarAgenda(); cargarAvisos();
+}
+$("ag-lista").addEventListener("click", e => {
+  const card = e.target.closest("[data-turno]"), accion = e.target.dataset.accion; if (!card || !accion) return;
+  const t = turnos.find(x => x.id === card.dataset.turno);
+  if (accion === "confirmar") {
+    const c = choque(t.fecha, t.hora, t.id);
+    if (c && !confirm(c + " ¿Confirmar igual?")) return e.preventDefault();
+    guardarTurno(t.id, { estado:"confirmado" });
+  } else if (accion === "cancelar") {
+    if (!confirm(`¿Cancelar el turno de ${t.cliente}?`)) return e.preventDefault();
+    guardarTurno(t.id, { estado:"cancelado" });
+  } else if (accion === "mover") {
+    const fecha = card.querySelector("[data-fecha]").value, hora = +card.querySelector("[data-hora]").value;
+    if (!fecha) return;
+    const c = choque(fecha, hora, t.id);
+    if (c && !confirm(c + " ¿Guardar igual?")) return;
+    guardarTurno(t.id, { fecha, hora, recordado: null });
+  } else if (accion === "ingresar") {
+    // Pasa los datos al formulario de autos; al guardarlo se genera el código y el turno sale de la agenda
+    turnoQueIngresa = t.id;
+    $("n-patente").value = t.patente || ""; $("n-auto").value = t.auto; $("n-cliente").value = t.cliente; $("n-tel").value = t.telefono || "";
+    $("n-servicio").value = SERVICIOS.includes(t.servicio) ? t.servicio : "Otro";
+    $("n-msg").className = "msg ok"; $("n-msg").textContent = "Revisá los datos y guardá para generar el código.";
+    verTab("autos"); scrollTo(0, 0); $("n-patente").focus();
+  }
+});
+$("f-turno").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!cfg) return;
+  const t = { fecha: $("a-fecha").value, hora: +$("a-hora").value, cliente: $("a-cliente").value.trim(), telefono: $("a-tel").value.trim() || null,
+    auto: $("a-auto").value.trim(), patente: normPatente($("a-patente").value) || null, servicio: $("a-servicio").value, estado: "confirmado" };
+  const c = choque(t.fecha, t.hora);
+  if (c && !confirm(c + " ¿Agregar igual?")) return;
+  const btn = e.target.querySelector("button"); btn.disabled = true;
+  const { error } = await sb.from("turnos").insert(t);
+  btn.disabled = false;
+  $("a-msg").className = error ? "msg" : "msg ok";
+  if (error) { $("a-msg").textContent = "Error: " + error.message; return; }
+  $("a-msg").innerHTML = "Turno guardado. " + botonWA(t, textoConfirmado(t), "", "Avisarle por WhatsApp");
+  e.target.reset();
+  await cargarAgenda(); cargarAvisos();
+});
+
+/* ===== AVISOS (cada botón abre WhatsApp con el mensaje escrito) ===== */
+const textoMantenimiento = a => `Hola ${nombre1(a)}! Ya pasó un tiempo desde el último trabajo en tu ${a.auto} (${a.servicio}) en Nano Detailing. ¿Querés que le hagamos un mantenimiento?${URL_WEB ? ` Podés elegir día y horario en ${URL_WEB}/#turnos` : ""}`;
+const enviado = f => f ? `<span class="tag ok">Enviado ${new Date(f).toLocaleDateString("es-AR", { day:"numeric", month:"short" })}</span>` : "";
+async function cargarAvisos(){
+  if (!cfg) return;
+  const hoy = hoyCba();
+  // Hasta el próximo día de trabajo: el viernes ya aparecen los turnos del lunes
+  let hasta = sumarDias(hoy, 1);
+  for (let i = 0; i < 30 && !seTrabaja(hasta); i++) hasta = sumarDias(hasta, 1);
+  const hace7 = new Date(Date.now() - 7 * 864e5).toISOString();
+  const [l, m] = await Promise.all([
+    sb.from("autos").select("*, fotos(*)").eq("activo", true).eq("etapa", 4).order("creado"),
+    sb.from("autos").select("*").eq("activo", false).lte("mantenimiento", hoy)
+      .or(`mantenimiento_avisado.is.null,mantenimiento_avisado.gte.${hace7}`).order("mantenimiento")
+  ]);
+  if (l.error || m.error) return avisar("Error al cargar los avisos: " + (l.error || m.error).message);
+  const manana = turnos.filter(t => t.estado === "confirmado" && t.fecha > hoy && t.fecha <= hasta);
+  const fila = (x, detalle, fecha, boton, extra = "") => `<article class="caja" data-aviso="${x.id}">
+    <div class="auto-top"><div><b>${esc(x.cliente)}</b><div class="muted">${detalle}</div></div>${enviado(fecha)}</div>
+    <div class="acciones">${boton || '<span class="muted">Sin WhatsApp cargado</span>'}${extra}</div></article>`;
+  const grupo = (titulo, items, vacio) => `<h3>${titulo}</h3>${items.join("") || `<p class="muted">${vacio}</p>`}`;
+  $("av-lista").innerHTML =
+    grupo("Recordar el turno", manana.map(t => fila(t, `${cuando(t)} · ${esc(t.servicio)} · ${esc(t.auto)}`, t.recordado,
+      botonWA(t, textoRecordatorio(t), "recordar", t.recordado ? "Mandar de nuevo" : "Recordar turno"))), "No hay turnos para el próximo día de trabajo.") +
+    grupo("Listos para retirar", l.data.map(a => fila(a, `${esc(a.auto)} · ${esc(a.patente)}`, a.avisado_listo,
+      botonWA(a, textoEstado(a), "listo", a.avisado_listo ? "Mandar de nuevo" : "Avisar que está listo"))), "No hay autos esperando.") +
+    grupo("Mantenimiento", m.data.map(a => fila(a, `${esc(a.auto)} · ${esc(a.servicio)}${a.entregado ? " · entregado el " + new Date(a.entregado).toLocaleDateString("es-AR") : ""}`, a.mantenimiento_avisado,
+      botonWA(a, textoMantenimiento(a), "mantenimiento", a.mantenimiento_avisado ? "Mandar de nuevo" : "Ofrecer mantenimiento"),
+      a.mantenimiento_avisado ? "" : '<button class="btn sec" data-accion="descartar">No avisar</button>')), "Nadie para avisar por ahora.");
+  $("c-avisos").textContent = manana.filter(t => !t.recordado).length + l.data.filter(a => !a.avisado_listo).length + m.data.filter(a => !a.mantenimiento_avisado).length || "";
+}
+$("av-lista").addEventListener("click", async e => {
+  const card = e.target.closest("[data-aviso]"), accion = e.target.dataset.accion; if (!card || !accion) return;
+  const ahora = new Date().toISOString();
+  const [tabla, cambios] = { recordar: ["turnos", { recordado: ahora }], listo: ["autos", { avisado_listo: ahora }],
+    mantenimiento: ["autos", { mantenimiento_avisado: ahora }], descartar: ["autos", { mantenimiento: null }] }[accion];
+  const { error } = await sb.from(tabla).update(cambios).eq("id", card.dataset.aviso);
+  if (error) return avisar("Error: " + error.message);
+  if (tabla === "turnos") await cargarAgenda();
+  cargarAvisos();
+});
+
+/* ===== AJUSTES ===== */
+$("j-dias").innerHTML = DIAS.map((d, i) => `<label><input type="checkbox" value="${i + 1}">${d}</label>`).join("");
+function pintarAjustes(){
+  $("f-ajustes").querySelectorAll("input[name]").forEach(i => i.value = cfg[i.name]);
+  $("j-dias").querySelectorAll("input").forEach(i => i.checked = cfg.dias_semana.includes(+i.value));
+}
+$("f-ajustes").addEventListener("submit", async e => {
+  e.preventDefault();
+  const m = $("j-msg"), cambios = {};
+  e.target.querySelectorAll("input[name]").forEach(i => cambios[i.name] = +i.value);
+  cambios.dias_semana = [...$("j-dias").querySelectorAll("input:checked")].map(i => +i.value);
+  m.className = "msg";
+  if (cambios.ultima_hora < cambios.primera_hora) { m.textContent = "El último horario tiene que ser igual o posterior al primero."; return; }
+  const { error } = await sb.from("agenda_config").update(cambios).eq("id", 1);
+  if (error) { m.textContent = "Error: " + error.message; return; }
+  m.className = "msg ok"; m.textContent = "Guardado. La web ya muestra los horarios nuevos.";
+  cargarTodo();
+});
+function pintarBloqueados(){
+  $("b-lista").innerHTML = bloqueados.map(b => `<div class="barra" style="margin:.4rem 0"><span>${fechaLarga(b.fecha)}${b.motivo ? ` <span class="muted">${esc(b.motivo)}</span>` : ""}</span><button type="button" class="btn sec" data-desbloquear="${b.fecha}">Quitar</button></div>`).join("");
+}
+$("f-bloqueo").addEventListener("submit", async e => {
+  e.preventDefault();
+  const desde = $("b-desde").value, hasta = $("b-hasta").value || desde, m = $("b-msg"), filas = [];
+  m.className = "msg";
+  if (hasta < desde) { m.textContent = "La fecha “hasta” es anterior a “desde”."; return; }
+  for (let f = desde; f <= hasta && filas.length < 120; f = sumarDias(f, 1)) filas.push({ fecha: f, motivo: $("b-motivo").value.trim() || null });
+  const { error } = await sb.from("dias_bloqueados").upsert(filas);
+  if (error) { m.textContent = "Error: " + error.message; return; }
+  const afectados = turnos.filter(t => t.fecha >= desde && t.fecha <= hasta && ocupaLugar(t)).length;
+  m.className = "msg ok"; m.textContent = "Días bloqueados." + (afectados ? ` Ojo: ya había ${afectados} turno(s) en esas fechas, revisalos en Agenda.` : "");
+  e.target.reset();
+  cargarTodo();
+});
+$("b-lista").addEventListener("click", async e => {
+  const f = e.target.dataset.desbloquear; if (!f) return;
+  const { error } = await sb.from("dias_bloqueados").delete().eq("fecha", f);
+  $("b-msg").className = "msg"; $("b-msg").textContent = error ? "Error: " + error.message : "";
+  cargarTodo();
 });
 
 mostrar();
